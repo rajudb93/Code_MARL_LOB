@@ -1,0 +1,43 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# Environments
+.venv/
+venv/
+.env
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Experiment outputs (regenerate from configs; commit only curated results)
+results/*
+!results/.gitkeep
+!results/calibration/
+results/calibration/*
+!results/calibration/default/
+runs/
+checkpoints/
+*.pt
+*.ckpt
+wandb/
+
+# Local reference material: BITS templates, forms and documents with
+# third-party contact details. Kept on disk, never committed.
+docs/
+
+# Local tool settings and logs
+.claude/settings.local.json
+*.log
+
+# Office lock files
+~$*

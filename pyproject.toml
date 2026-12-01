@@ -1,0 +1,15 @@
+[project]
+name = "marl-lob"
+version = "0.1.0"
+description = "Adversarial multi-agent RL for discovering and detecting market manipulation in limit order books (M.Tech dissertation)"
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-ra"
+markers = ["slow: multi-run statistical checks (deselect with -m \"not slow\")"]
+
+[tool.ruff]
+line-length = 110
+target-version = "py311"

@@ -1,0 +1,127 @@
+# Milestone 1: calibrated background market + stylised-fact validation + spoofability control.
+# Units: prices/fees in cents, times in seconds, sizes in shares.
+# The `simulation` block mirrors the SimulationConfig() code defaults (a test enforces this).
+# Run: .venv/Scripts/python.exe -m src.experiments.run_calibration --config configs/calibration.yaml --strict
+
+simulation:
+  seed: 0                     # overridden per seed by calibration.seeds
+  duration_s: 23400           # one 6.5 h trading session
+  warmup_s: 600               # excluded from statistics
+  sample_interval_s: 1.0      # L1 snapshot clock
+  record_events: true         # the calibration runner turns this off (not needed for facts)
+  vol_tau_short_s: 30         # short horizon of the exchange volatility monitor
+  vol_tau_long_s: 900         # long horizon (baseline volatility)
+
+  rules:                      # market rules (Milestone 5 sensitivity levers)
+    tick_size: 1
+    min_resting_time_s: 0.0
+    cancel_fee: 0
+
+  oracle:                     # fundamental value: OU + Hawkes news shocks, pre-generated on a grid
+    r_bar: 10000              # $100.00
+    kappa: 1.0e-4             # mean reversion per second (half-life ~1.9 h)
+    sigma: 1.0                # diffusion, cents per sqrt(second) of business time
+    jump_rate: 0.002          # baseline news intensity (per second)
+    jump_sigma: 5.0           # news shock std (cents)
+    hawkes_alpha: 0.0057      # excitation per shock (per second)
+    hawkes_beta: 0.006        # excitation decay (per second); branching ratio 0.95
+    subordinated_diffusion: true
+    grid_s: 0.1               # path resolution; value_at(t) = value at last grid point <= t
+
+  noise:
+    count: 200
+    wake_mean_s: 20
+    market_order_prob: 0.2
+    inside_spread_prob: 0.1
+    limit_offset_mean_ticks: 3
+    size_median: 50
+    size_sigma: 0.8
+    max_size: 5000
+    order_lifetime_s: 60
+    attention_beta: 1.0
+
+  value:
+    count: 150
+    wake_mean_s: 8
+    obs_noise_sigma: 3.0
+    margin_ticks: 1
+    aggression_prob: 0.5
+    max_edge_ticks: 5
+    size_median: 100
+    size_sigma: 0.6
+    max_size: 5000
+    max_inventory: 5000
+    attention_beta: 2.0       # informed traders speed up when volatility rises
+
+  momentum:
+    count: 10
+    wake_mean_s: 15
+    short_window: 5
+    long_window: 20
+    threshold: 3.0e-4
+    market_order_prob: 0.5
+    size_median: 50
+    size_sigma: 0.6
+    max_size: 5000
+    max_signal_multiple: 3.0
+    max_inventory: 1000
+    attention_beta: 1.0
+
+  imbalance:                  # book-imbalance traders: the spoofable population
+    count: 20
+    wake_mean_s: 15
+    levels: 5
+    threshold: 0.3
+    market_order_prob: 0.5
+    size_median: 50
+    size_sigma: 0.6
+    max_size: 5000
+    max_signal_multiple: 2.0
+    max_inventory: 1000
+    attention_beta: 1.0
+
+  market_maker:
+    count: 1
+    wake_mean_s: 1.0
+    num_levels: 3
+    level_spacing_ticks: 1
+    base_half_spread_ticks: 1.0
+    level_size: 20
+    max_inventory: 10000
+    inventory_skew_ticks: 3.0
+    vol_spread_sensitivity: 1.0
+    vol_size_sensitivity: 0.5
+    max_spread_multiple: 5.0
+    imbalance_levels: 5
+    imbalance_skew_ticks: 1.0  # quote centre shifts up to 1 tick towards the heavier side
+
+calibration:
+  run_name: default
+  seeds: [100, 101, 102, 103, 104]   # held out: parameters were tuned on seeds 0-3
+  bar_seconds: 30
+  output_dir: results/calibration
+  make_plots: true
+  min_pass_fraction: 1.0      # every fact must pass in every seed
+  workers: 4                  # parallel processes (single-threaded BLAS each)
+  thresholds:
+    max_lag: 10
+    alpha: 0.01
+    min_excess_kurtosis: 1.0
+    hill_tail_fraction: 0.05
+    max_abs_acf_lag1: 0.1
+    max_mean_abs_acf: 0.1
+    min_mean_abs_return_acf: 0.05
+    min_volume_volatility_corr: 0.1
+  spoofability:               # positive control: spoofing must be able to pay (needed for H1)
+    enabled: true
+    duration_s: 7200
+    min_positive_fraction: 0.8
+    spoofer:
+      start_s: 600
+      period_s: 30
+      lead_s: 3
+      trade_size: 100
+      bait_levels: 3
+      bait_size: 1000
+      bait_offset_ticks: 1
+      use_bait: true

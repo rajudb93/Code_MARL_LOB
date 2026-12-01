@@ -1,0 +1,12 @@
+# Milestone 1: simulator + calibration (tested on Python 3.13.7, Windows)
+numpy>=2.0
+scipy>=1.13
+pandas>=2.2
+matplotlib>=3.8
+PyYAML>=6.0
+pytest>=8.0
+
+# Later milestones (not installed yet):
+# torch, gymnasium, stable-baselines3   -> Milestone 2 (PPO attackers)
+# torch_geometric                       -> Milestone 3 (temporal heterogeneous GNN)
+# scikit-learn                          -> Milestone 3 (supervised baselines)

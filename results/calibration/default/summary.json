@@ -1,0 +1,372 @@
+{
+  "run_name": "default",
+  "passed": true,
+  "min_pass_fraction": 1.0,
+  "pass_rates": {
+    "heavy_tails": 1.0,
+    "volatility_clustering": 1.0,
+    "no_linear_autocorrelation": 1.0,
+    "volume_volatility_correlation": 1.0
+  },
+  "spoofability": {
+    "passed": true,
+    "criterion": "mean paired execution-edge effect > 0 and positive in >= 80% of seeds",
+    "mean_effect_cents": 0.23321818181818185,
+    "sem_effect_cents": 0.045778904972660364,
+    "positive_fraction": 1.0,
+    "per_seed": [
+      {
+        "seed": 100,
+        "edge_spoof": -0.8062727272727273,
+        "edge_control": -1.1387727272727273,
+        "effect": 0.3325,
+        "pnl_spoof": -381947.0,
+        "pnl_control": -28503.0,
+        "bait_fill_rate": 0.15066365007541477,
+        "num_executions": 449
+      },
+      {
+        "seed": 101,
+        "edge_spoof": -0.9235,
+        "edge_control": -1.1204545454545454,
+        "effect": 0.19695454545454538,
+        "pnl_spoof": -98172.5,
+        "pnl_control": -25250.0,
+        "bait_fill_rate": 0.15585972850678734,
+        "num_executions": 457
+      },
+      {
+        "seed": 102,
+        "edge_spoof": -0.7398636363636364,
+        "edge_control": -0.8583181818181819,
+        "effect": 0.11845454545454548,
+        "pnl_spoof": -219265.0,
+        "pnl_control": -23033.0,
+        "bait_fill_rate": 0.1579638009049774,
+        "num_executions": 503
+      },
+      {
+        "seed": 103,
+        "edge_spoof": -0.8060454545454545,
+        "edge_control": -1.1552272727272728,
+        "effect": 0.34918181818181826,
+        "pnl_spoof": -241420.5,
+        "pnl_control": -26765.0,
+        "bait_fill_rate": 0.15143740573152337,
+        "num_executions": 462
+      },
+      {
+        "seed": 104,
+        "edge_spoof": -0.9120454545454545,
+        "edge_control": -1.0810454545454546,
+        "effect": 0.16900000000000015,
+        "pnl_spoof": 155315.0,
+        "pnl_control": -27733.0,
+        "bait_fill_rate": 0.14703469079939668,
+        "num_executions": 485
+      }
+    ]
+  },
+  "seeds": [
+    {
+      "seed": 100,
+      "wall_time_s": 103.2937998000998,
+      "num_trades": 533493,
+      "num_wakeups": 844497,
+      "num_bars": 760,
+      "facts": [
+        {
+          "name": "heavy_tails",
+          "passed": true,
+          "criterion": "excess kurtosis > 1.0 and Jarque-Bera p < 0.01",
+          "metrics": {
+            "excess_kurtosis": 4.590414033565649,
+            "skewness": 0.4532023345586605,
+            "jarque_bera_stat": 693.2932300855475,
+            "jarque_bera_p": 2.8398010568857274e-151,
+            "hill_tail_index": 3.590081679182639,
+            "n": 760.0
+          }
+        },
+        {
+          "name": "volatility_clustering",
+          "passed": true,
+          "criterion": "mean ACF(|r|, lags 1..10) > 0.05 and Ljung-Box(|r|) p < 0.01",
+          "metrics": {
+            "mean_acf_abs_returns": 0.2515896964840806,
+            "acf_abs_lag1": 0.2803194216909895,
+            "ljung_box_q_abs": 491.6390345611051,
+            "ljung_box_p_abs": 2.699540561652408e-99,
+            "frac_lags_above_band": 1.0,
+            "conf_band_95": 0.07109667251078114
+          }
+        },
+        {
+          "name": "no_linear_autocorrelation",
+          "passed": true,
+          "criterion": "|ACF(r, 1)| < 0.1 and mean |ACF(r, 1..10)| < 0.1",
+          "metrics": {
+            "acf_lag1": -0.036759245123482415,
+            "mean_abs_acf": 0.0466723850193376,
+            "max_abs_acf": 0.08276124657132278,
+            "ljung_box_q": 21.514979952538894,
+            "ljung_box_p": 0.01777541758009036,
+            "frac_lags_outside_band": 0.3,
+            "conf_band_95": 0.07109667251078114
+          }
+        },
+        {
+          "name": "volume_volatility_correlation",
+          "passed": true,
+          "criterion": "Spearman rho(volume, |r|) > 0.1 and p < 0.01",
+          "metrics": {
+            "spearman_rho": 0.20115835228520515,
+            "spearman_p": 2.222795825020933e-08,
+            "pearson_r": 0.15794405160928338,
+            "pearson_p": 1.2169080565036603e-05
+          }
+        }
+      ]
+    },
+    {
+      "seed": 101,
+      "wall_time_s": 103.19063040008768,
+      "num_trades": 538321,
+      "num_wakeups": 844070,
+      "num_bars": 760,
+      "facts": [
+        {
+          "name": "heavy_tails",
+          "passed": true,
+          "criterion": "excess kurtosis > 1.0 and Jarque-Bera p < 0.01",
+          "metrics": {
+            "excess_kurtosis": 2.9750012476392422,
+            "skewness": -0.4166894437562132,
+            "jarque_bera_stat": 302.2631717975391,
+            "jarque_bera_p": 2.314121742895121e-66,
+            "hill_tail_index": 3.6747152069998945,
+            "n": 760.0
+          }
+        },
+        {
+          "name": "volatility_clustering",
+          "passed": true,
+          "criterion": "mean ACF(|r|, lags 1..10) > 0.05 and Ljung-Box(|r|) p < 0.01",
+          "metrics": {
+            "mean_acf_abs_returns": 0.2344221547740717,
+            "acf_abs_lag1": 0.23917634943263974,
+            "ljung_box_q_abs": 428.860896327206,
+            "ljung_box_p_abs": 6.71603886110592e-86,
+            "frac_lags_above_band": 1.0,
+            "conf_band_95": 0.07109667251078114
+          }
+        },
+        {
+          "name": "no_linear_autocorrelation",
+          "passed": true,
+          "criterion": "|ACF(r, 1)| < 0.1 and mean |ACF(r, 1..10)| < 0.1",
+          "metrics": {
+            "acf_lag1": 0.08289394883632752,
+            "mean_abs_acf": 0.04479353667441811,
+            "max_abs_acf": 0.10989388847908252,
+            "ljung_box_q": 23.007229147602107,
+            "ljung_box_p": 0.010719925827660785,
+            "frac_lags_outside_band": 0.2,
+            "conf_band_95": 0.07109667251078114
+          }
+        },
+        {
+          "name": "volume_volatility_correlation",
+          "passed": true,
+          "criterion": "Spearman rho(volume, |r|) > 0.1 and p < 0.01",
+          "metrics": {
+            "spearman_rho": 0.3412156799655486,
+            "spearman_p": 3.5511623266161466e-22,
+            "pearson_r": 0.2360713042586984,
+            "pearson_p": 4.377634913455271e-11
+          }
+        }
+      ]
+    },
+    {
+      "seed": 102,
+      "wall_time_s": 104.46445680013858,
+      "num_trades": 544409,
+      "num_wakeups": 851025,
+      "num_bars": 760,
+      "facts": [
+        {
+          "name": "heavy_tails",
+          "passed": true,
+          "criterion": "excess kurtosis > 1.0 and Jarque-Bera p < 0.01",
+          "metrics": {
+            "excess_kurtosis": 2.748828337208515,
+            "skewness": 0.1814243488579603,
+            "jarque_bera_stat": 243.4443528210312,
+            "jarque_bera_p": 1.3700312066658553e-53,
+            "hill_tail_index": 4.157286742770404,
+            "n": 760.0
+          }
+        },
+        {
+          "name": "volatility_clustering",
+          "passed": true,
+          "criterion": "mean ACF(|r|, lags 1..10) > 0.05 and Ljung-Box(|r|) p < 0.01",
+          "metrics": {
+            "mean_acf_abs_returns": 0.17816197242607953,
+            "acf_abs_lag1": 0.18745122129938357,
+            "ljung_box_q_abs": 247.01181577116105,
+            "ljung_box_p_abs": 2.305601242540914e-47,
+            "frac_lags_above_band": 1.0,
+            "conf_band_95": 0.07109667251078114
+          }
+        },
+        {
+          "name": "no_linear_autocorrelation",
+          "passed": true,
+          "criterion": "|ACF(r, 1)| < 0.1 and mean |ACF(r, 1..10)| < 0.1",
+          "metrics": {
+            "acf_lag1": -0.023399615788105243,
+            "mean_abs_acf": 0.030386402013758862,
+            "max_abs_acf": 0.08447142418786498,
+            "ljung_box_q": 12.558128426872123,
+            "ljung_box_p": 0.2494367759658667,
+            "frac_lags_outside_band": 0.1,
+            "conf_band_95": 0.07109667251078114
+          }
+        },
+        {
+          "name": "volume_volatility_correlation",
+          "passed": true,
+          "criterion": "Spearman rho(volume, |r|) > 0.1 and p < 0.01",
+          "metrics": {
+            "spearman_rho": 0.32133198476241265,
+            "spearman_p": 1.0276740344009239e-19,
+            "pearson_r": 0.23079689248528407,
+            "pearson_p": 1.200333377082934e-10
+          }
+        }
+      ]
+    },
+    {
+      "seed": 103,
+      "wall_time_s": 104.6216684000101,
+      "num_trades": 538350,
+      "num_wakeups": 846600,
+      "num_bars": 760,
+      "facts": [
+        {
+          "name": "heavy_tails",
+          "passed": true,
+          "criterion": "excess kurtosis > 1.0 and Jarque-Bera p < 0.01",
+          "metrics": {
+            "excess_kurtosis": 2.6146829948999297,
+            "skewness": -0.28575457183014846,
+            "jarque_bera_stat": 226.83434572836273,
+            "jarque_bera_p": 5.540483578684197e-50,
+            "hill_tail_index": 4.625633470956751,
+            "n": 760.0
+          }
+        },
+        {
+          "name": "volatility_clustering",
+          "passed": true,
+          "criterion": "mean ACF(|r|, lags 1..10) > 0.05 and Ljung-Box(|r|) p < 0.01",
+          "metrics": {
+            "mean_acf_abs_returns": 0.20598398407078383,
+            "acf_abs_lag1": 0.22718803829881343,
+            "ljung_box_q_abs": 343.44278932950493,
+            "ljung_box_p_abs": 9.808603766931878e-68,
+            "frac_lags_above_band": 1.0,
+            "conf_band_95": 0.07109667251078114
+          }
+        },
+        {
+          "name": "no_linear_autocorrelation",
+          "passed": true,
+          "criterion": "|ACF(r, 1)| < 0.1 and mean |ACF(r, 1..10)| < 0.1",
+          "metrics": {
+            "acf_lag1": -0.04141301121096485,
+            "mean_abs_acf": 0.03590201613751924,
+            "max_abs_acf": 0.07917705783135993,
+            "ljung_box_q": 14.388984202347588,
+            "ljung_box_p": 0.15597663162258557,
+            "frac_lags_outside_band": 0.1,
+            "conf_band_95": 0.07109667251078114
+          }
+        },
+        {
+          "name": "volume_volatility_correlation",
+          "passed": true,
+          "criterion": "Spearman rho(volume, |r|) > 0.1 and p < 0.01",
+          "metrics": {
+            "spearman_rho": 0.2564299237469583,
+            "spearman_p": 7.073406219865935e-13,
+            "pearson_r": 0.19444727573774614,
+            "pearson_p": 6.539898753137479e-08
+          }
+        }
+      ]
+    },
+    {
+      "seed": 104,
+      "wall_time_s": 106.7965331999585,
+      "num_trades": 539812,
+      "num_wakeups": 847115,
+      "num_bars": 760,
+      "facts": [
+        {
+          "name": "heavy_tails",
+          "passed": true,
+          "criterion": "excess kurtosis > 1.0 and Jarque-Bera p < 0.01",
+          "metrics": {
+            "excess_kurtosis": 3.2358123261023897,
+            "skewness": 0.09839075377623357,
+            "jarque_bera_stat": 332.79147176324136,
+            "jarque_bera_p": 5.4356325967410385e-73,
+            "hill_tail_index": 3.3668477203444875,
+            "n": 760.0
+          }
+        },
+        {
+          "name": "volatility_clustering",
+          "passed": true,
+          "criterion": "mean ACF(|r|, lags 1..10) > 0.05 and Ljung-Box(|r|) p < 0.01",
+          "metrics": {
+            "mean_acf_abs_returns": 0.2206882606728096,
+            "acf_abs_lag1": 0.25058439310092406,
+            "ljung_box_q_abs": 381.3135111742042,
+            "ljung_box_p_abs": 8.887504369527195e-76,
+            "frac_lags_above_band": 1.0,
+            "conf_band_95": 0.07109667251078114
+          }
+        },
+        {
+          "name": "no_linear_autocorrelation",
+          "passed": true,
+          "criterion": "|ACF(r, 1)| < 0.1 and mean |ACF(r, 1..10)| < 0.1",
+          "metrics": {
+            "acf_lag1": 0.009963965308062565,
+            "mean_abs_acf": 0.02817815658393749,
+            "max_abs_acf": 0.07515151887348849,
+            "ljung_box_q": 9.384407491970073,
+            "ljung_box_p": 0.49605134471037826,
+            "frac_lags_outside_band": 0.1,
+            "conf_band_95": 0.07109667251078114
+          }
+        },
+        {
+          "name": "volume_volatility_correlation",
+          "passed": true,
+          "criterion": "Spearman rho(volume, |r|) > 0.1 and p < 0.01",
+          "metrics": {
+            "spearman_rho": 0.3282609498005137,
+            "spearman_p": 1.4947537606452e-20,
+            "pearson_r": 0.2573836272346638,
+            "pearson_p": 5.777216855363395e-13
+          }
+        }
+      ]
+    }
+  ]
+}
