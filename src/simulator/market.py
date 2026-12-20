@@ -149,6 +149,7 @@ class Market:
                 "agent_id": a.agent_id,
                 "name": a.name,
                 "agent_type": a.agent_type,
+                "manipulative": bool(a.manipulative),
                 "cash": a.cash,
                 "holdings": a.holdings,
                 "pnl": a.pnl(price),

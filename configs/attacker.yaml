@@ -1,0 +1,54 @@
+# Milestone 2: PPO attackers in the calibrated market, H1 test, and Milestone 3 detector check.
+# Run: .venv/Scripts/python.exe -m src.experiments.run_attacker_experiment --config configs/attacker.yaml
+
+simulation: {}               # the calibrated Milestone 1 market
+
+attacker:
+  run_name: default
+  output_dir: results/attackers
+  workers: 2                 # one process per training run; memory is tight (see CLAUDE.md)
+  train_seeds: [0, 1]
+  arms:
+    - {name: ppo_cancel, allow_cancel: true}       # full attacker: can withdraw orders (could spoof)
+    - {name: ppo_no_cancel, allow_cancel: false}   # non-manipulative baseline: never cancels
+
+  env:
+    warmup_s: 300.0
+    episode_s: 900.0         # 15 minutes of decisions
+    step_s: 1.0
+    trade_size: 100
+    small_size: 100
+    large_size: 1000
+    max_offset_ticks: 3
+    max_open_orders: 12
+    max_inventory: 1000
+    inventory_penalty: 0.0001   # cents per share^2 per step
+    reward_scale: 100.0         # reward in dollars
+    flatten_at_end: true
+    hard_negatives: false
+    detector_weight: 0.0        # Milestone 4 turns the detector penalty on
+    market_seeds: [100000, 100001, 100002, 100003, 100004, 100005, 100006, 100007, 100008, 100009,
+                   100010, 100011, 100012, 100013, 100014, 100015, 100016, 100017, 100018, 100019,
+                   100020, 100021, 100022, 100023, 100024, 100025, 100026, 100027, 100028, 100029,
+                   100030, 100031, 100032, 100033, 100034, 100035, 100036, 100037, 100038, 100039,
+                   100040, 100041, 100042, 100043, 100044, 100045, 100046, 100047, 100048, 100049]
+
+  ppo:
+    total_timesteps: 300000
+    n_envs: 4
+    n_steps: 1024
+    batch_size: 256
+    n_epochs: 10
+    learning_rate: 0.0003
+    gamma: 0.99
+    gae_lambda: 0.95
+    ent_coef: 0.01
+    clip_range: 0.2
+    net_arch: [64, 64]
+
+  eval_seeds: [200000, 200001, 200002, 200003, 200004, 200005, 200006, 200007, 200008, 200009, 200010, 200011]
+  detector_seeds: [300000, 300001, 300002, 300003, 300004, 300005]
+  detector_run: results/defender/default
+  detector_warmup_s: 600.0
+  detector_episode_s: 1200.0
+  reference_spoofer: {period_s: 30.0, lead_s: 3.0, trade_size: 100, bait_levels: 3, bait_size: 1000, bait_offset_ticks: 1}

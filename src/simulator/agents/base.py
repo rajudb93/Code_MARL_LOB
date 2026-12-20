@@ -69,6 +69,11 @@ class TradingAgent(Agent):
     """
 
     agent_type = "trading"
+    # Ground-truth label for the detector (evaluation and training targets only).
+    # It is exported in ``SimulationResult.agents`` and never in events or trades.
+    manipulative = False
+    # Set by the venue's registration, not by behaviour (``MarketRules.exempt_market_makers``).
+    registered_market_maker = False
 
     def __init__(
         self,
@@ -95,6 +100,7 @@ class TradingAgent(Agent):
         self.num_orders = 0
         self.num_cancels = 0
         self.num_modifies = 0
+        self.num_refused = 0  # cancel or modify requests on own live orders that the exchange refused
         self.num_fills = 0
         self.volume_traded = 0
 
@@ -140,6 +146,8 @@ class TradingAgent(Agent):
         if ok:
             self.num_cancels += 1
             self.open_orders.pop(order_id, None)
+        elif order_id in self.open_orders:
+            self.num_refused += 1
         return ok
 
     def cancel_all_orders(self) -> int:
@@ -150,6 +158,7 @@ class TradingAgent(Agent):
     ) -> bool:
         order = self.gateway.modify_order(order_id, new_quantity, new_price)
         if order is None:
+            self.num_refused += order_id in self.open_orders
             return False
         self.num_modifies += 1
         if order.quantity > 0:

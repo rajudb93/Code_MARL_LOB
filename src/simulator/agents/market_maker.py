@@ -27,6 +27,7 @@ class MarketMakerAgent(TradingAgent):
     """
 
     agent_type = "market_maker"
+    registered_market_maker = True
 
     def __init__(self, name: str, rng: np.random.Generator, exchange: Exchange, cfg: MarketMakerConfig) -> None:
         super().__init__(name, rng, exchange, wake_mean_s=cfg.wake_mean_s)
@@ -76,9 +77,12 @@ class MarketMakerAgent(TradingAgent):
         bids, asks = self.quote_prices()
         size = self.level_size()
         cap = self.cfg.max_inventory
+        # Quotes the exchange refused to cancel (resting time, cancel cap) still count as levels, so the
+        # ladder never grows past ``num_levels`` a side. Without such rules nothing is left over here.
+        left = {s: sum(o.side is s for o in self.open_orders.values()) for s in (Side.BUY, Side.SELL)}
         if self.holdings < cap:
-            for price in bids:
+            for price in bids[: max(0, len(bids) - left[Side.BUY])]:
                 self.place_limit_order(Side.BUY, size, price)
         if self.holdings > -cap:
-            for price in asks:
+            for price in asks[: max(0, len(asks) - left[Side.SELL])]:
                 self.place_limit_order(Side.SELL, size, price)

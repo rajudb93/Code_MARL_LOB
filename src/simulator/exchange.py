@@ -12,6 +12,7 @@ before the request returns.
 from __future__ import annotations
 
 import math
+from collections import deque
 from collections.abc import Callable
 from typing import TYPE_CHECKING
 
@@ -104,6 +105,8 @@ class Exchange:
         self.last_trade_price: int | None = None
         self.volatility = VolatilityMonitor(vol_tau_short_s, vol_tau_long_s)
         self.num_rejections = 0
+        self._cancel_window_ns = int(round(self.rules.cancel_limit_window_s * NS_PER_SECOND))
+        self._cancel_times: dict[int, deque[int]] = {}  # accepted cancel-type messages per agent
         self._min_rest_ns = int(round(self.rules.min_resting_time_s * NS_PER_SECOND))
         self.public_view = PublicMarketView(self)
 
@@ -158,7 +161,7 @@ class Exchange:
             return False
         self.book.cancel(order_id)
         self._log(now, EventType.CANCEL, order, order.price, order.quantity)
-        self._charge_cancel_fee(agent_id)
+        self._account_cancel(agent_id, now)
         return True
 
     def modify_order(
@@ -170,11 +173,16 @@ class Exchange:
     ) -> Order | None:
         """Modify a resting order. Returns a snapshot of it afterwards, or ``None`` if rejected.
 
-        Modifying to quantity 0 is a cancel and is logged as CANCEL.
+        Modifying to quantity 0 is a cancel and is logged as CANCEL. Every modify is a cancel-type
+        message, except a pure size reduction when ``rules.size_reduction_counts`` is False.
         """
         now = self.now
         order = self.book.get_order(order_id)
-        if not self._check_cancel_allowed(agent_id, order, now, order_id):
+        exempt = (
+            not self.rules.size_reduction_counts and order is not None and new_quantity is not None
+            and 0 < new_quantity < order.quantity and new_price in (None, order.price)
+        )
+        if not self._check_cancel_allowed(agent_id, order, now, order_id, exempt):
             return None
         if new_quantity == 0:
             removed = order.quantity
@@ -185,7 +193,8 @@ class Exchange:
             order, trades = self.book.modify(order_id, now, new_quantity, new_price)
             self._log(now, EventType.MODIFY, order, order.price, order.quantity)
             self._process_trades(trades, OrderType.LIMIT)
-        self._charge_cancel_fee(agent_id)
+        if not exempt:
+            self._account_cancel(agent_id, now)
         return order.copy()
 
     # ---------------------------------------------------------------- internals
@@ -194,7 +203,7 @@ class Exchange:
             raise KeyError(f"agent {agent_id} is not registered with the exchange")
 
     def _check_cancel_allowed(
-        self, agent_id: int, order: Order | None, now: int, order_id: int
+        self, agent_id: int, order: Order | None, now: int, order_id: int, exempt: bool = False
     ) -> bool:
         if order is None:
             self._reject(now, order_id, agent_id, "order not resting")
@@ -202,12 +211,28 @@ class Exchange:
         if order.agent_id != agent_id:
             self._reject(now, order_id, agent_id, "not order owner", order)
             return False
+        if exempt:
+            return True
         if self._min_rest_ns and now - order.entry_time < self._min_rest_ns:
             self._reject(now, order_id, agent_id, "minimum resting time not met", order)
             return False
+        if self._cancel_capped(agent_id):
+            times = self._cancel_times.setdefault(agent_id, deque())
+            while times and now - times[0] >= self._cancel_window_ns:
+                times.popleft()
+            if len(times) >= self.rules.cancel_limit:
+                self._reject(now, order_id, agent_id, "cancel limit reached", order)
+                return False
         return True
 
-    def _charge_cancel_fee(self, agent_id: int) -> None:
+    def _cancel_capped(self, agent_id: int) -> bool:
+        return bool(self.rules.cancel_limit) and not (
+            self.rules.exempt_market_makers and self.agents[agent_id].registered_market_maker)
+
+    def _account_cancel(self, agent_id: int, now: int) -> None:
+        """Book one accepted cancel-type message against the cap and charge the fee."""
+        if self._cancel_capped(agent_id):
+            self._cancel_times.setdefault(agent_id, deque()).append(now)
         if self.rules.cancel_fee:
             self.agents[agent_id].charge_fee(self.rules.cancel_fee)
 

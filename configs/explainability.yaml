@@ -1,0 +1,22 @@
+# Milestone 5: explain every alert of the co-evolved defender. Method: src/defender/explainability.py.
+# Run: .venv/Scripts/python.exe -m src.experiments.explain_alerts --config configs/explainability.yaml
+# Needs the finished Milestone 4 run named in coevolution_config, with its cache.
+
+explainability:
+  run_name: default
+  output_dir: results/explainability
+  coevolution_config: configs/coevolution.yaml
+  defender: coevo            # lineage; its final generation is explained
+  splits: [heldout_family, heldout_regime, heldout_policy, in_distribution, benign]
+  workers: 3
+  missed_per_type: 3         # never-flagged manipulators per type, explained at the last snapshot
+  figures_per_type: 1
+  explain:
+    ig_steps: 24             # midpoint steps of integrated gradients, doubled until the error is within tolerance
+    max_ig_steps: 192
+    ig_tolerance: 0.05
+    top_k: 10
+    context_s: 15.0          # seconds of raw events on each side of the key order
+    deletion_orders: 5
+    deletion_draws: 10
+    seed: 0

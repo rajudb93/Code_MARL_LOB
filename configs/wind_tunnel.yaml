@@ -1,0 +1,50 @@
+# Milestone 5: market wind tunnel. Definitions: src/experiments/wind_tunnel.py.
+# Run: .venv/Scripts/python.exe -m src.experiments.wind_tunnel --config configs/wind_tunnel.yaml
+# Units: tick_size and cancel_fee in cents, cancel_limit in messages per account per rolling 60 s, times in seconds.
+
+simulation: {}               # the calibrated Milestone 1 market; each setting overrides its rules
+
+wind_tunnel:
+  run_name: default
+  output_dir: results/wind_tunnel
+  workers: 4
+  n_boot: 2000
+  bar_seconds: 30.0
+  attack_seeds: [130000, 130001, 130002, 130003, 130004, 130005, 130006, 130007, 130008, 130009, 130010, 130011]
+  attack_duration_s: 7200.0
+  quality_seeds: [100, 101, 102, 103, 104]
+  quality_duration_s: 23400.0
+  ppo_policies: {ppo_cancel: results/attackers/default/policies/ppo_cancel_seed0.zip, ppo_no_cancel: results/attackers/default/policies/ppo_no_cancel_seed0.zip}
+  ppo_seeds: [131000, 131001, 131002, 131003, 131004, 131005, 131006, 131007]
+  retrain_settings: [baseline, tick_5, cap_4_mm_exempt, fee_25, rest_15]
+  retrain:
+    total_timesteps: 100000
+    n_envs: 4
+    n_steps: 1024
+    batch_size: 256
+    n_epochs: 10
+    learning_rate: 0.0003
+    gamma: 0.99
+    gae_lambda: 0.95
+    ent_coef: 0.01
+    clip_range: 0.2
+    net_arch: [64, 64]
+  retrain_seed: 5000
+  settings:
+    - {name: baseline, lever: baseline}
+    - {name: tick_2, lever: tick, rules: {tick_size: 2}}
+    - {name: tick_5, lever: tick, rules: {tick_size: 5}}
+    - {name: tick_2_rescaled, lever: tick, rules: {tick_size: 2}, rescale_ticks: true}
+    - {name: tick_5_rescaled, lever: tick, rules: {tick_size: 5}, rescale_ticks: true}
+    - {name: cap_20, lever: cancel_cap, rules: {cancel_limit: 20}}
+    - {name: cap_10, lever: cancel_cap, rules: {cancel_limit: 10}}
+    - {name: cap_4, lever: cancel_cap, rules: {cancel_limit: 4}}
+    - {name: cap_4_mm_exempt, lever: cancel_cap, rules: {cancel_limit: 4, exempt_market_makers: true}}
+    - {name: cap_4_loophole, lever: cancel_cap, rules: {cancel_limit: 4, exempt_market_makers: true, size_reduction_counts: false}}
+    - {name: fee_5, lever: cancel_fee, rules: {cancel_fee: 5}}
+    - {name: fee_25, lever: cancel_fee, rules: {cancel_fee: 25}}
+    - {name: fee_25_loophole, lever: cancel_fee, rules: {cancel_fee: 25, size_reduction_counts: false}}
+    - {name: rest_1, lever: resting_time, rules: {min_resting_time_s: 1.0}}
+    - {name: rest_5, lever: resting_time, rules: {min_resting_time_s: 5.0}}
+    - {name: rest_15, lever: resting_time, rules: {min_resting_time_s: 15.0}}
+    - {name: rest_15_loophole, lever: resting_time, rules: {min_resting_time_s: 15.0, size_reduction_counts: false}}

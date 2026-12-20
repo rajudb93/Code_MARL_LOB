@@ -1,0 +1,20 @@
+# Milestone 5: ablation matrix of the co-evolved defender. Definitions: src/experiments/ablations.py.
+# Run: .venv/Scripts/python.exe -m src.experiments.ablations --config configs/ablations.yaml
+# Needs the finished Milestone 4 run named in coevolution_config, with its cache, and the Milestone 3 cache.
+
+ablations:
+  run_name: default
+  output_dir: results/ablations
+  coevolution_config: configs/coevolution.yaml
+  workers: 3
+  seeds: [0, 1, 2]           # training seeds per variant
+  n_boot: 1000
+  latest_policy_seed: 0      # which final-generation policy replaces each archive policy
+  gnn: {}                    # overrides of the Milestone 3 GNN settings (none)
+  variants:                  # each removes exactly one component of `full` (enforced)
+    - {name: full}
+    - {name: no_archive, archive: false}
+    - {name: no_temporal, temporal: false}
+    - {name: homogeneous, heterogeneous: false}
+    - {name: homogeneous_wide, heterogeneous: false, match_parameters: true}
+    - {name: no_modifies, modifies: false}   # shortcut control: only layering agents modify orders

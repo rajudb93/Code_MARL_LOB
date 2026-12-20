@@ -16,6 +16,9 @@ from src.calibration.stylized_facts import acf  # noqa: E402
 
 # Validated categorical palette (fixed order) and text inks.
 BLUE, ORANGE, AQUA = "#257de0", "#f47230", "#00b894"
+# Slots 4-6 of the same validated order (CVD/normal-vision checks pass for all six).
+YELLOW, MAGENTA, GREEN = "#f2a600", "#ee7fac", "#008a17"
+SERIES = (BLUE, ORANGE, AQUA, YELLOW, MAGENTA, GREEN)
 TEXT, TEXT_2, GRID = "#191919", "#666666", "#e6e6e6"
 
 STYLE = {

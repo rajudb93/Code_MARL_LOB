@@ -16,6 +16,10 @@ simulation:
     tick_size: 1
     min_resting_time_s: 0.0
     cancel_fee: 0
+    cancel_limit: 0             # 0 = no cap on cancel-type messages per account
+    cancel_limit_window_s: 60.0
+    size_reduction_counts: true # a modify that only lowers the size is treated as a cancel
+    exempt_market_makers: false
 
   oracle:                     # fundamental value: OU + Hawkes news shocks, pre-generated on a grid
     r_bar: 10000              # $100.00

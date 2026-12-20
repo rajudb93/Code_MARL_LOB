@@ -1,0 +1,24 @@
+# Milestone 4 pilot: can one attacker learn to evade the generation 1 co-evolved defender?
+# Run: .venv/Scripts/python.exe -m src.experiments.run_evasion_pilot --config configs/evasion_pilot.yaml
+# The success rule is in src/training/evasion_pilot.py and was fixed before the run.
+
+coevolution_config: configs/coevolution.yaml   # market, env, penalty and base PPO settings
+
+pilot:
+  run_name: pilot_evasion
+  output_dir: results/coevolution
+  workers: 2
+  parent_policy: results/coevolution/default/policies/gen1_a0_seed1010.zip
+  defender: results/coevolution/default/defenders/coevo_g1.pt
+  reference_policies:      # same parent, defender and seed as the arms, with the original settings
+    v2_gen2_a0: results/coevolution/default/policies/gen2_a0_seed1020.zip
+  train_seed: 1020
+  eval_seeds: [119000, 119001, 119002, 119003, 119004, 119005, 119006, 119007]
+  min_score_drop: 0.10
+  n_boot: 2000
+  arms:
+    # The setup agreed on 19 Dec 2026: own score observed, more exploration, 200k steps.
+    - {name: score_entropy, observe_detector_score: true, ppo: {total_timesteps: 200000, ent_coef: 0.05}}
+    # The same plus a longer credit horizon. The penalty arrives every 60 steps, but gamma 0.99 with
+    # lambda 0.95 credits only about the last 17 steps (1 / (1 - gamma * lambda)); here it is about 91.
+    - {name: score_entropy_horizon, observe_detector_score: true, ppo: {total_timesteps: 200000, ent_coef: 0.05, gamma: 0.999, gae_lambda: 0.99}}

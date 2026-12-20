@@ -1,0 +1,99 @@
+# Milestone 4: minimax co-evolution (PPO attackers vs temporal GNN defender, policy archive) + H2 evaluation.
+# Run: .venv/Scripts/python.exe -m src.experiments.run_coevolution --config configs/coevolution.yaml
+# Needs results/attackers/default/policies (Milestone 2) and results/defender/default with its cache (Milestone 3).
+
+simulation: {}               # the calibrated Milestone 1 market
+
+coevolution:
+  run_name: default
+  output_dir: results/coevolution
+  workers: 2                 # memory is tight (see CLAUDE.md)
+  torch_threads: 4
+  reuse_cache: true
+  base_defender_run: results/defender/default     # D_0 = its temporal GNN; its train/val cache is replayed
+  m3_replay_episodes: 16     # Milestone 3 train episodes replayed in every fine-tune (evenly spaced)
+  initial_attackers: [results/attackers/default/policies/ppo_cancel_seed0.zip]   # archive generation 0
+  generations: 3
+  attackers_per_generation: 2
+  attacker_seed_start: 1000
+  archive_latest_prob: 0.5   # defender episodes: latest generation w.p. 0.5, else uniform over older ones
+  archive_seed: 0
+  # Attacker penalty on the streamed defender output. "logit": clip((logit - lo) / (hi - lo), 0, 1), which keeps
+  # a gradient after detection (attackers sit near +10, benign accounts near -13). "probability" saturated at
+  # ~0.9999 in the first run (results/coevolution/v1_prob_penalty), and attackers stopped adapting.
+  penalty: logit
+  penalty_logit_range: [-10.0, 15.0]
+  controls: [fixed_matched, no_archive, gbm_coevo]
+
+  env:                       # attacker training env (Milestone 2 settings + hard negatives + detector)
+    warmup_s: 300.0
+    episode_s: 900.0
+    step_s: 1.0
+    trade_size: 100
+    small_size: 100
+    large_size: 1000
+    max_offset_ticks: 3
+    max_open_orders: 12
+    max_inventory: 1000
+    inventory_penalty: 0.0001
+    reward_scale: 100.0
+    flatten_at_end: true
+    hard_negatives: true
+    detector_weight: 2000.0  # dollars per unit of streamed penalty score (Milestone 2 cancel arm earned ~$1,150/episode)
+    market_seeds: [110000, 110001, 110002, 110003, 110004, 110005, 110006, 110007, 110008, 110009,
+                   110010, 110011, 110012, 110013, 110014, 110015, 110016, 110017, 110018, 110019,
+                   110020, 110021, 110022, 110023, 110024, 110025, 110026, 110027, 110028, 110029,
+                   110030, 110031, 110032, 110033, 110034, 110035, 110036, 110037, 110038, 110039,
+                   110040, 110041, 110042, 110043, 110044, 110045, 110046, 110047, 110048, 110049]
+
+  ppo:                       # per attacker per generation, warm-started from its parent
+    total_timesteps: 100000
+    n_envs: 4
+    n_steps: 1024
+    batch_size: 256
+    n_epochs: 10
+    learning_rate: 0.0003
+    gamma: 0.99
+    gae_lambda: 0.95
+    ent_coef: 0.01
+    clip_range: 0.2
+    net_arch: [64, 64]
+
+  episodes:                  # new labelled episodes per defender round (same seeds in every lineage)
+    train_per_generation: 8
+    val_per_generation: 3
+    train_seed_start: 50000
+    val_seed_start: 55000
+    generation_stride: 100
+    scripted_types: [spoofer, layering]
+    max_scripted_attackers: 2
+    zero_scripted_prob: 0.3
+    fixed_max_attackers: 3
+    policies_per_episode: 1
+    inject_start_min_s: 60.0
+    inject_start_max_s: 600.0
+
+  finetune: {lr: 0.001, weight_decay: 0.0001, epochs: 4, patience: 2, max_pos_weight: 100.0, grad_clip: 1.0, seed: 0}
+  gbm: {kind: gbm, max_iter: 300, learning_rate: 0.05, max_leaf_nodes: 15, l2_regularization: 1.0, seed: 0}
+
+  best_response:             # held-out adaptive attacker vs the FINAL co-evolved defender
+    enabled: true
+    name: br_final
+    init_policy: results/attackers/default/policies/ppo_cancel_seed1.zip
+    seed: 900
+    total_timesteps: 100000
+
+  heldout_policies: [results/attackers/default/policies/ppo_cancel_seed1.zip]   # never in archive or training
+  benign_policy: results/attackers/default/policies/ppo_no_cancel_seed0.zip      # unseen benign PPO trader
+
+h2:
+  n_boot: 1000
+  max_benign_false_alert_rate: 0.01
+  make_plots: true
+  diagnostic_seeds: [65000, 65001, 65002, 65003]
+  splits:
+    - {name: heldout_family,  seed_start: 60000, num_episodes: 12, attacker_types: [momentum_ignition, wash_trader]}
+    - {name: heldout_regime,  seed_start: 61000, num_episodes: 12, attacker_types: [spoofer, layering], param_regime: heldout}
+    - {name: heldout_policy,  seed_start: 62000, num_episodes: 12, attacker_types: [], policy_source: heldout}
+    - {name: in_distribution, seed_start: 63000, num_episodes: 14, attacker_types: [spoofer, layering], policy_source: archive, held_out: false}
+    - {name: benign,          seed_start: 64000, num_episodes: 8,  attacker_types: [], held_out: false}
