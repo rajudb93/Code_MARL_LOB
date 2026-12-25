@@ -107,3 +107,35 @@ def test_warm_start_never_returns_a_worse_model_than_its_start():
     assert hist[0]["val_auprc"] >= max(h["val_auprc"] for h in hist[1:]) or np.allclose(
         predict(tuned, seq), predict(trained, seq), atol=1e-6)
     assert predict(tuned, seq)[-1][node[0]] == predict(tuned, seq)[-1][ep.active_mask()[-1].numpy()].max()
+
+
+def test_selection_by_validation_loss_keeps_the_lowest_loss_entry():
+    seq, node = _sequence()
+    labels = np.zeros(4, dtype=int)
+    labels[node[0]] = 1
+    ep = GraphEpisode(seq, labels)
+    start, _ = train_gnn([lambda: ep], [lambda: ep], GNNConfig(hidden=16, epochs=3, patience=3, lr=0.01, dropout=0.0))
+    for selection in ("loss", "auprc"):
+        cfg = GNNConfig(hidden=16, epochs=6, patience=6, lr=0.01, dropout=0.0, selection=selection)
+        _, hist = train_gnn([lambda: ep], [lambda: ep], cfg, init_state=start.state_dict())
+        chosen = [h for h in hist if h["selected"]]
+        assert len(chosen) == 1
+        if selection == "loss":
+            assert chosen[0]["val_loss"] == min(h["val_loss"] for h in hist)
+        else:
+            best = max((round(h["val_auprc"], 3), -h["val_loss"]) for h in hist)
+            assert (round(chosen[0]["val_auprc"], 3), -chosen[0]["val_loss"]) == best
+
+
+def test_selection_rejects_unknown_rule():
+    import pytest
+
+    from src.training.coevolution import FinetuneConfig
+
+    seq, _ = _sequence()
+    ep = GraphEpisode(seq, np.zeros(4, dtype=int))
+    with pytest.raises(ValueError):
+        train_gnn([lambda: ep], [lambda: ep], GNNConfig(hidden=8, epochs=1, selection="f1"))
+    with pytest.raises(ValueError):
+        FinetuneConfig(selection="f1")
+    assert FinetuneConfig().selection == "auprc"  # v1-v3 behaviour stays the default

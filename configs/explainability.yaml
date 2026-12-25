@@ -6,10 +6,12 @@ explainability:
   run_name: default
   output_dir: results/explainability
   coevolution_config: configs/coevolution.yaml
-  defender: coevo            # lineage; its final generation is explained
+  defender: coevo            # lineage in defenders.json
+  generation: 0              # 0 = starting (Milestone 3) defender + threshold; -1 = final. v3: fine-tunes kept the start weights and the final threshold (0.0001) flags everyone
   splits: [heldout_family, heldout_regime, heldout_policy, in_distribution, benign]
   workers: 3
   missed_per_type: 3         # never-flagged manipulators per type, explained at the last snapshot
+  flagged_per_type: null     # cap on explained alerts per family (null = explain every alert; --quick uses 2)
   figures_per_type: 1
   explain:
     ig_steps: 24             # midpoint steps of integrated gradients, doubled until the error is within tolerance

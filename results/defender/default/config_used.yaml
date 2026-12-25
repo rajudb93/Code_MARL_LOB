@@ -1,0 +1,214 @@
+simulation:
+  seed: 0
+  duration_s: 23400.0
+  warmup_s: 600.0
+  sample_interval_s: 1.0
+  record_events: true
+  vol_tau_short_s: 30.0
+  vol_tau_long_s: 900.0
+  rules:
+    tick_size: 1
+    min_resting_time_s: 0.0
+    cancel_fee: 0
+    cancel_limit: 0
+    cancel_limit_window_s: 60.0
+    size_reduction_counts: true
+    exempt_market_makers: false
+  oracle:
+    r_bar: 10000.0
+    kappa: 0.0001
+    sigma: 1.0
+    jump_rate: 0.002
+    jump_sigma: 5.0
+    hawkes_alpha: 0.0057
+    hawkes_beta: 0.006
+    subordinated_diffusion: true
+    grid_s: 0.1
+  noise:
+    count: 200
+    wake_mean_s: 20.0
+    market_order_prob: 0.2
+    inside_spread_prob: 0.1
+    limit_offset_mean_ticks: 3.0
+    size_median: 50.0
+    size_sigma: 0.8
+    max_size: 5000
+    order_lifetime_s: 60.0
+    attention_beta: 1.0
+  value:
+    count: 150
+    wake_mean_s: 8.0
+    obs_noise_sigma: 3.0
+    margin_ticks: 1
+    aggression_prob: 0.5
+    max_edge_ticks: 5
+    size_median: 100.0
+    size_sigma: 0.6
+    max_size: 5000
+    max_inventory: 5000
+    attention_beta: 2.0
+  momentum:
+    count: 10
+    wake_mean_s: 15.0
+    short_window: 5
+    long_window: 20
+    threshold: 0.0003
+    market_order_prob: 0.5
+    size_median: 50.0
+    size_sigma: 0.6
+    max_size: 5000
+    max_signal_multiple: 3.0
+    max_inventory: 1000
+    attention_beta: 1.0
+  market_maker:
+    count: 1
+    wake_mean_s: 1.0
+    num_levels: 3
+    level_spacing_ticks: 1
+    base_half_spread_ticks: 1.0
+    level_size: 20
+    max_inventory: 10000
+    inventory_skew_ticks: 3.0
+    vol_spread_sensitivity: 1.0
+    vol_size_sensitivity: 0.5
+    max_spread_multiple: 5.0
+    imbalance_levels: 5
+    imbalance_skew_ticks: 1.0
+  imbalance:
+    count: 20
+    wake_mean_s: 15.0
+    levels: 5
+    threshold: 0.3
+    market_order_prob: 0.5
+    size_median: 50.0
+    size_sigma: 0.6
+    max_size: 5000
+    max_signal_multiple: 2.0
+    max_inventory: 1000
+    attention_beta: 1.0
+benchmark:
+  run_name: default
+  output_dir: results/defender
+  workers: 3
+  torch_threads: 4
+  window_s: 60.0
+  first_snapshot_s: 600.0
+  reuse_cache: true
+  make_plots: true
+  n_boot: 1000
+  run_static_ablation: true
+  splits:
+  - name: train
+    seed_start: 10000
+    num_episodes: 32
+    attacker_types:
+    - spoofer
+    - layering
+    episode: {}
+  - name: val
+    seed_start: 20000
+    num_episodes: 12
+    attacker_types:
+    - spoofer
+    - layering
+    episode:
+      subtle_attacker_prob: 1.0
+      attacker_start_min_s: 1200.0
+      attacker_start_max_s: 1740.0
+      periodic_traders:
+      - 1
+      - 3
+      large_passive:
+      - 3
+      - 5
+  - name: test
+    seed_start: 30000
+    num_episodes: 12
+    attacker_types:
+    - spoofer
+    - layering
+    episode: {}
+  - name: test_heldout
+    seed_start: 40000
+    num_episodes: 12
+    attacker_types:
+    - momentum_ignition
+    - wash_trader
+    episode: {}
+  episode:
+    duration_s: 1800.0
+    attacker_types:
+    - spoofer
+    - layering
+    max_attackers: 3
+    zero_attacker_prob: 0.1
+    inject_start_min_s: 60.0
+    inject_start_max_s: 900.0
+    hard_negatives: true
+    extra_market_makers:
+    - 1
+    - 2
+    large_passive:
+    - 2
+    - 4
+    execution_algos:
+    - 1
+    - 3
+    periodic_traders:
+    - 0
+    - 2
+    param_regime: train
+    benign_modify_prob: 0.5
+    subtle_attacker_prob: 0.0
+    attacker_start_min_s: null
+    attacker_start_max_s: null
+  gnn:
+    hidden: 64
+    num_layers: 2
+    dropout: 0.1
+    temporal: true
+    heterogeneous: true
+    use_modifies: true
+    lr: 0.002
+    weight_decay: 0.0001
+    epochs: 15
+    patience: 4
+    max_pos_weight: 100.0
+    grad_clip: 1.0
+    seed: 0
+  rules:
+    tune: true
+    min_cancels: 5
+    thresholds:
+      high_otr: 5.0
+      high_cancel_ratio: 0.8
+      large_order_cancels: 1.3862943611198906
+      cancel_then_opposite_fill: 0.5
+      aggressive_burst: 4.0
+      self_trading: 0.5
+  gbm:
+    kind: gbm
+    max_iter: 300
+    learning_rate: 0.05
+    max_leaf_nodes: 15
+    l2_regularization: 1.0
+    C: 1.0
+    seed: 0
+  logreg:
+    kind: logreg
+    max_iter: 300
+    learning_rate: 0.05
+    max_leaf_nodes: 15
+    l2_regularization: 1.0
+    C: 1.0
+    seed: 0
+  pnn:
+    horizon_s: 5.0
+    hidden: 16
+    epochs: 8
+    batch_size: 4096
+    lr: 0.003
+    max_orders_per_episode: 20000
+    in_book_ticks: 4
+    prior_count: 3.0
+    seed: 0

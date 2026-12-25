@@ -1,0 +1,75 @@
+{
+  "passed": true,
+  "checks": [
+    {
+      "check": "eval seeds disjoint from every defender training/validation seed",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "check": "eval seeds disjoint from attacker training market seeds",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "check": "heldout_family: attacker families never used in training",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "check": "heldout_regime: uses the held-out parameter regime",
+      "passed": true,
+      "detail": [
+        "spoofer",
+        "layering"
+      ]
+    },
+    {
+      "check": "policy heldout_ppo_cancel_seed1 not in the archive",
+      "passed": true,
+      "detail": "results/attackers/default/policies/ppo_cancel_seed1.zip"
+    },
+    {
+      "check": "policy br_final not in the archive",
+      "passed": true,
+      "detail": "results\\coevolution\\v4_val_loss\\heldout_policies\\br_final_seed900.zip"
+    },
+    {
+      "check": "policy benign_no_cancel not in the archive",
+      "passed": true,
+      "detail": "results/attackers/default/policies/ppo_no_cancel_seed0.zip"
+    },
+    {
+      "check": "archive holds adversaries only",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "training data contains no held-out family, held-out policy or benign policy",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "check": "every training positive is a training family or an archive policy",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "check": "training data uses only the training parameter regime",
+      "passed": true,
+      "detail": [
+        "train"
+      ]
+    },
+    {
+      "check": "training episodes run archive policies only",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "check": "cached eval episodes share no seed with cached training episodes",
+      "passed": true,
+      "detail": []
+    }
+  ]
+}

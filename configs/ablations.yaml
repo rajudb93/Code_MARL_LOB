@@ -17,4 +17,4 @@ ablations:
     - {name: no_temporal, temporal: false}
     - {name: homogeneous, heterogeneous: false}
     - {name: homogeneous_wide, heterogeneous: false, match_parameters: true}
-    - {name: no_modifies, modifies: false}   # shortcut control: only layering agents modify orders
+    - {name: no_modifies, modifies: false}   # shortcut control: modify counts hidden (benign agents amend too since the fix)

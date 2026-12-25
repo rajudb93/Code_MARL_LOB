@@ -1,0 +1,77 @@
+{
+  "entries": [
+    {
+      "name": "g0_a0",
+      "path": "results/attackers/default/policies/ppo_cancel_seed0.zip",
+      "allow_cancel": true,
+      "generation": 0,
+      "parent": null,
+      "train_seed": null,
+      "opponent": "none"
+    },
+    {
+      "name": "g1_a0",
+      "path": "results\\coevolution\\default\\policies\\gen1_a0_seed1010.zip",
+      "allow_cancel": true,
+      "generation": 1,
+      "parent": "g0_a0",
+      "train_seed": 1010,
+      "opponent": "gnn"
+    },
+    {
+      "name": "g1_a1",
+      "path": "results\\coevolution\\default\\policies\\gen1_a1_seed1011.zip",
+      "allow_cancel": true,
+      "generation": 1,
+      "parent": "g0_a0",
+      "train_seed": 1011,
+      "opponent": "gnn"
+    },
+    {
+      "name": "g2_a0",
+      "path": "results\\coevolution\\default\\policies\\gen2_a0_seed1020.zip",
+      "allow_cancel": true,
+      "generation": 2,
+      "parent": "g1_a0",
+      "train_seed": 1020,
+      "opponent": "coevo_g1"
+    },
+    {
+      "name": "g2_a1",
+      "path": "results\\coevolution\\default\\policies\\gen2_a1_seed1021.zip",
+      "allow_cancel": true,
+      "generation": 2,
+      "parent": "g1_a1",
+      "train_seed": 1021,
+      "opponent": "coevo_g1"
+    },
+    {
+      "name": "g3_a0",
+      "path": "results\\coevolution\\default\\policies\\gen3_a0_seed1030.zip",
+      "allow_cancel": true,
+      "generation": 3,
+      "parent": "g2_a0",
+      "train_seed": 1030,
+      "opponent": "coevo_g2"
+    },
+    {
+      "name": "g3_a1",
+      "path": "results\\coevolution\\default\\policies\\gen3_a1_seed1031.zip",
+      "allow_cancel": true,
+      "generation": 3,
+      "parent": "g2_a1",
+      "train_seed": 1031,
+      "opponent": "coevo_g2"
+    }
+  ],
+  "forbidden": [
+    "br_final",
+    "e:\\learning\\1_bits_pilani_workingprofessionals\\semesters\\semester4\\code_marl_lob\\br_final",
+    "e:\\learning\\1_bits_pilani_workingprofessionals\\semesters\\semester4\\code_marl_lob\\results\\attackers\\default\\policies\\ppo_cancel_seed1.zip",
+    "e:\\learning\\1_bits_pilani_workingprofessionals\\semesters\\semester4\\code_marl_lob\\results\\attackers\\default\\policies\\ppo_no_cancel_seed0.zip",
+    "e:\\learning\\1_bits_pilani_workingprofessionals\\semesters\\semester4\\code_marl_lob\\results\\coevolution\\default\\heldout_policies\\br_final_seed900.zip",
+    "results/attackers/default/policies/ppo_cancel_seed1.zip",
+    "results/attackers/default/policies/ppo_no_cancel_seed0.zip",
+    "results\\coevolution\\default\\heldout_policies\\br_final_seed900.zip"
+  ]
+}

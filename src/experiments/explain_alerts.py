@@ -4,7 +4,7 @@ Usage:
     python -m src.experiments.explain_alerts --config configs/explainability.yaml
     python -m src.experiments.explain_alerts --quick          # 4 episodes, few IG steps
 
-Explains *every* alert (first snapshot at or above the defender's own threshold), plus up to ``missed_per_type``
+Explains *every* alert of the chosen generation (``generation``; first snapshot at or above its own threshold), plus up to ``missed_per_type``
 manipulators of each type that were never flagged, so the report also shows what the detector did not see.
 Ground-truth types appear in the outputs for evaluation only; no explanation uses them.
 """
@@ -38,11 +38,16 @@ class ExplainRunConfig:
     run_name: str = "default"
     output_dir: str = "results/explainability"
     coevolution_config: str = "configs/coevolution.yaml"
-    defender: str = "coevo"  # lineage; its final generation is explained
+    defender: str = "coevo"  # lineage in defenders.json
+    # Index into the lineage: 0 = its starting (Milestone 3) defender with its Milestone 3 threshold, -1 = final
+    # generation. 0 because in the v3 run every fine-tune kept the starting weights (coevo_g3 has the Milestone 3
+    # GNN weights) and the final generation's threshold (0.0001) flags every account in every episode.
+    generation: int = 0
     splits: list[str] = field(default_factory=lambda: [
         "heldout_family", "heldout_regime", "heldout_policy", "in_distribution", "benign"])
     workers: int = 3
     missed_per_type: int = 3
+    flagged_per_type: int | None = None  # cap on explained alerts per family (None = all; quick runs use 2)
     figures_per_type: int = 1
     max_episodes: int | None = None
     explain: ExplainConfig = field(default_factory=ExplainConfig)
@@ -195,7 +200,7 @@ def write_report(cfg: ExplainRunConfig, scan: pd.DataFrame, alerts: list[dict], 
 def run(cfg: ExplainRunConfig, log=print) -> list[dict]:
     _, coevo, _ = load_coevolution_config(load_yaml(cfg.coevolution_config))
     base = load_base_defender(coevo.base_defender_run, 1)
-    final = json.loads((coevo.run_path / "defenders.json").read_text(encoding="utf-8"))[cfg.defender][-1]
+    final = json.loads((coevo.run_path / "defenders.json").read_text(encoding="utf-8"))[cfg.defender][cfg.generation]
     path, threshold = final["path"], float(final["threshold"])
     cache = coevo.run_path / "cache"
     metas = [m for s in cfg.splits for m in _metas(cache, f"h2_{s}")]
@@ -208,7 +213,10 @@ def run(cfg: ExplainRunConfig, log=print) -> list[dict]:
     scan = pd.DataFrame(rows)
     log(f"[scan] {len(metas)} episodes: {int(scan['flagged'].sum())} alerts in {time.perf_counter() - t0:.0f}s")
     missed = scan[~scan["flagged"]].groupby(scan["agent_type"].map(family)).head(cfg.missed_per_type)
-    todo = pd.concat([scan[scan["flagged"]], missed]).to_dict("records")
+    flagged = scan[scan["flagged"]]
+    if cfg.flagged_per_type is not None:
+        flagged = flagged.groupby(flagged["agent_type"].map(family)).head(cfg.flagged_per_type)
+    todo = pd.concat([flagged, missed]).to_dict("records")
     jobs = [(*root[r["split"], r["episode"]], r, path, base.gnn_config, threshold, base.window_s, cfg.explain) for r in todo]
     alerts = parallel(explain_one, jobs, cfg.workers, log, "explained")
     log(f"[explain] {len(alerts)} accounts at {time.perf_counter() - t0:.0f}s")
@@ -227,7 +235,7 @@ def main(argv: list[str] | None = None) -> int:
         sys.stdout.reconfigure(encoding="utf-8")
     cfg = load_config(load_yaml(args.config))
     if args.quick:
-        cfg = dataclasses.replace(cfg, run_name="quick", max_episodes=4, missed_per_type=1,
+        cfg = dataclasses.replace(cfg, run_name="quick", max_episodes=4, missed_per_type=1, flagged_per_type=2,
                                   explain=dataclasses.replace(cfg.explain, ig_steps=4, max_ig_steps=8, deletion_draws=2))
     cfg = dataclasses.replace(cfg, **{k: v for k, v in (("run_name", args.run_name), ("workers", args.workers)) if v})
     cfg.run_path.mkdir(parents=True, exist_ok=True)

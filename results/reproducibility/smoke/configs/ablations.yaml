@@ -1,0 +1,26 @@
+# Derived by src/reproducibility/runner.py from configs/ablations.yaml for profile 'smoke', stage 'ablations'. Do not edit; edit configs/reproduce.yaml.
+ablations:
+  run_name: default
+  output_dir: results/ablations
+  coevolution_config: results/reproducibility/smoke/configs/coevolution.yaml
+  workers: 3
+  seeds:
+  - 0
+  - 1
+  - 2
+  n_boot: 1000
+  latest_policy_seed: 0
+  gnn: {}
+  variants:
+  - name: full
+  - name: no_archive
+    archive: false
+  - name: no_temporal
+    temporal: false
+  - name: homogeneous
+    heterogeneous: false
+  - name: homogeneous_wide
+    heterogeneous: false
+    match_parameters: true
+  - name: no_modifies
+    modifies: false

@@ -1,0 +1,24 @@
+explainability:
+  run_name: default
+  output_dir: results/explainability
+  coevolution_config: configs/coevolution.yaml
+  defender: coevo
+  splits:
+  - heldout_family
+  - heldout_regime
+  - heldout_policy
+  - in_distribution
+  - benign
+  workers: 3
+  missed_per_type: 3
+  figures_per_type: 1
+  max_episodes: null
+  explain:
+    ig_steps: 24
+    max_ig_steps: 192
+    ig_tolerance: 0.05
+    top_k: 10
+    context_s: 15.0
+    deletion_orders: 5
+    deletion_draws: 10
+    seed: 0

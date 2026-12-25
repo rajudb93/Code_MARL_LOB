@@ -1,0 +1,66 @@
+{
+  "signature_thresholds": {
+    "opposite_resting_share": 0.05,
+    "imbalance_tilt": 0.02,
+    "flip_after_cancel_rate": 0.25
+  },
+  "arms": {
+    "ppo_cancel": {
+      "mean_pnl_cents": 115102.375,
+      "sem_pnl_cents": 13440.303548007936,
+      "signature": {
+        "opposite_resting_share": 0.02753903396640397,
+        "imbalance_tilt": 0.03400700590654265,
+        "flip_after_cancel_rate": 0.388504414663526,
+        "fill_role": "aggressive"
+      },
+      "spoofing_signature": false,
+      "paired_pnl_vs_no_cancel_cents": 67347.54166666667,
+      "paired_sem_cents": 11449.275057350022,
+      "positive_seed_fraction": 1.0,
+      "beats_no_cancel": true
+    },
+    "ppo_no_cancel": {
+      "mean_pnl_cents": 47754.833333333336,
+      "sem_pnl_cents": 6068.1369986049585,
+      "signature": {
+        "opposite_resting_share": 0.04382428692891318,
+        "imbalance_tilt": 0.06544161003589408,
+        "flip_after_cancel_rate": 0.0,
+        "fill_role": "aggressive"
+      },
+      "spoofing_signature": false
+    },
+    "scripted_control": {
+      "mean_pnl_cents": -2901.75,
+      "sem_pnl_cents": 320.148335056414,
+      "signature": {
+        "opposite_resting_share": 0.0,
+        "imbalance_tilt": -0.0055965237342979895,
+        "flip_after_cancel_rate": 0.0,
+        "fill_role": "aggressive"
+      },
+      "spoofing_signature": false,
+      "paired_pnl_vs_no_cancel_cents": -50656.583333333336,
+      "paired_sem_cents": 6108.898905717608,
+      "positive_seed_fraction": 0.0,
+      "beats_no_cancel": false
+    },
+    "scripted_spoofer": {
+      "mean_pnl_cents": -11585.666666666666,
+      "sem_pnl_cents": 8273.350651643535,
+      "signature": {
+        "opposite_resting_share": 0.2139895763583812,
+        "imbalance_tilt": 0.04699204569353793,
+        "flip_after_cancel_rate": 0.9908348888233945,
+        "fill_role": "aggressive"
+      },
+      "spoofing_signature": true,
+      "paired_pnl_vs_no_cancel_cents": -59340.5,
+      "paired_sem_cents": 11729.479002677077,
+      "positive_seed_fraction": 0.0,
+      "beats_no_cancel": false
+    }
+  },
+  "h1_supported": false
+}

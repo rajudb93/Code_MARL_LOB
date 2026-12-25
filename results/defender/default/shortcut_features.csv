@@ -1,0 +1,13 @@
+split,feature,auprc
+test,max_log_size,0.0029969850215051993
+test,max_depth_share,0.005481662116389714
+test,cancel_ratio,0.5642934108261703
+test,otr,0.08867626398154388
+test,flip_after_cancel_rate,0.782608695652174
+test,self_trade_frac,0.0038502673796791446
+test_heldout,max_log_size,0.008756783611368512
+test_heldout,max_depth_share,0.007462173503555799
+test_heldout,cancel_ratio,0.05983220289929304
+test_heldout,otr,0.01779080652335429
+test_heldout,flip_after_cancel_rate,0.00470286447199658
+test_heldout,self_trade_frac,0.45711065334836176

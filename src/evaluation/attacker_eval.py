@@ -4,7 +4,9 @@ Stages:
 
 1. **Train** every (arm, training seed) policy (``src.training.ppo_attacker``).
 2. **H1 evaluation** on held-out market seeds (disjoint from training seeds).
-   Each seed runs every policy (deterministic actions) and two scripted
+   Each seed runs every policy (deterministic actions by default; ``eval_action:
+   sampled`` samples them as in PPO training, from a torch seed set to the market
+   seed, so the run is reproducible) and two scripted
    references with the same horizon: the ``ScriptedSpoofer`` (a known spoofing
    strategy) and its no-bait control. All share the background market path
    (common random numbers), so differences are paired. Per run it records P&L
@@ -78,8 +80,12 @@ class AttackerExperimentConfig:
     detector_warmup_s: float = 600.0
     detector_episode_s: float = 1_200.0
     reference_spoofer: SpooferConfig = field(default_factory=SpooferConfig)
+    eval_action: str = "deterministic"  # "sampled": stochastic actions, as in training (H1 recheck)
+    policy_dir: str | None = None  # evaluate policies saved elsewhere (default: <run_dir>/policies)
 
     def __post_init__(self) -> None:
+        if self.eval_action not in ("deterministic", "sampled"):
+            raise ValueError(f"eval_action must be 'deterministic' or 'sampled', got {self.eval_action!r}")
         overlap = set(self.eval_seeds) & set(self.env.market_seeds) or set(self.detector_seeds) & set(self.env.market_seeds)
         if overlap:
             raise ValueError(f"evaluation seeds overlap training market seeds: {sorted(overlap)[:5]}")
@@ -103,18 +109,25 @@ def load_attacker_config(raw: dict[str, Any]) -> tuple[SimulationConfig, Attacke
 
 # ----------------------------------------------------------------- rollouts
 def rollout_policy(
-    model_path: str, env_cfg: AttackerEnvConfig, sim: SimulationConfig, market_seed: int
+    model_path: str, env_cfg: AttackerEnvConfig, sim: SimulationConfig, market_seed: int, sampled: bool = False
 ) -> tuple[SimulationResult, int, dict]:
-    """One deterministic episode of a saved policy. Returns (result, attacker account id, info)."""
+    """One episode of a saved policy. Returns (result, attacker account id, info).
+
+    Deterministic (most likely) actions by default; ``sampled=True`` draws them from the policy as in
+    training, with torch seeded by the market seed.
+    """
+    import torch
     from stable_baselines3 import PPO
 
     env = LOBAttackerEnv(dataclasses.replace(env_cfg, record_events=True), sim)
     model = PPO.load(model_path, device="cpu")
+    if sampled:
+        torch.manual_seed(market_seed)
     obs, _ = env.reset(options={"market_seed": market_seed})
     done = False
     info: dict = {}
     while not done:
-        action, _ = model.predict(obs, deterministic=True)
+        action, _ = model.predict(obs, deterministic=not sampled)
         obs, _, done, _, info = env.step(action)
     account = env.market.account_ids()[env.agent.agent_id]
     return env.last_result, account, info
@@ -146,13 +159,13 @@ def rollout_reference(
 
 
 def _h1_job(kind: str, ref: str, env_cfg: AttackerEnvConfig, sim: SimulationConfig, spoofer: SpooferConfig,
-            seed: int, allow_cancel: bool) -> dict:
+            seed: int, allow_cancel: bool, sampled: bool = False) -> dict:
     import torch
 
     torch.set_num_threads(1)
     cfg = dataclasses.replace(env_cfg, allow_cancel=allow_cancel)
     if kind == "policy":
-        result, account, info = rollout_policy(ref, cfg, sim, seed)
+        result, account, info = rollout_policy(ref, cfg, sim, seed, sampled)
     else:
         result, account, info = rollout_reference(ref == "scripted_spoofer", spoofer, cfg, sim, seed)
     row = {"market_seed": seed, "pnl_cents": float(info["pnl_cents"])}
@@ -202,13 +215,13 @@ class DetectorSuite:
 
 
 def _detector_job(kind: str, ref: str, env_cfg: AttackerEnvConfig, sim: SimulationConfig, spoofer: SpooferConfig,
-                  seed: int, allow_cancel: bool, detector_run: str) -> list[dict]:
+                  seed: int, allow_cancel: bool, detector_run: str, sampled: bool = False) -> list[dict]:
     import torch
 
     torch.set_num_threads(1)
     cfg = dataclasses.replace(env_cfg, allow_cancel=allow_cancel)
     if kind == "policy":
-        result, account, info = rollout_policy(ref, cfg, sim, seed)
+        result, account, info = rollout_policy(ref, cfg, sim, seed, sampled)
     else:
         result, account, info = rollout_reference(ref == "scripted_spoofer", spoofer, cfg, sim, seed)
     suite = DetectorSuite(detector_run)
@@ -263,9 +276,14 @@ def train_all(sim: SimulationConfig, cfg: AttackerExperimentConfig, run_dir: Pat
     return out
 
 
+def _policy_dir(cfg: AttackerExperimentConfig, run_dir: Path) -> Path:
+    return Path(cfg.policy_dir) if cfg.policy_dir else run_dir / "policies"
+
+
 def _agents(cfg: AttackerExperimentConfig, run_dir: Path) -> list[tuple[str, str, str, bool]]:
     """(label, kind, reference, allow_cancel) for every evaluated agent."""
-    agents = [(f"{arm.name}_seed{s}", "policy", str(run_dir / "policies" / f"{arm.name}_seed{s}.zip"), arm.allow_cancel)
+    pdir = _policy_dir(cfg, run_dir)
+    agents = [(f"{arm.name}_seed{s}", "policy", str(pdir / f"{arm.name}_seed{s}.zip"), arm.allow_cancel)
               for arm in cfg.arms for s in cfg.train_seeds]
     agents += [("scripted_spoofer", "reference", "scripted_spoofer", True),
                ("scripted_control", "reference", "scripted_control", True)]
@@ -275,7 +293,8 @@ def _agents(cfg: AttackerExperimentConfig, run_dir: Path) -> list[tuple[str, str
 def evaluate_all(sim: SimulationConfig, cfg: AttackerExperimentConfig, run_dir: Path, log=print) -> AttackerResult:
     agents = _agents(cfg, run_dir)
     t0 = time.perf_counter()
-    jobs = [(kind, ref, cfg.env, sim, cfg.reference_spoofer, seed, allow) for _, kind, ref, allow in agents
+    sampled = cfg.eval_action == "sampled"
+    jobs = [(kind, ref, cfg.env, sim, cfg.reference_spoofer, seed, allow, sampled) for _, kind, ref, allow in agents
             for seed in cfg.eval_seeds]
     rows = _parallel(jobs, cfg.workers, _h1_job)
     labels = [label for label, *_ in agents for _ in cfg.eval_seeds]
@@ -292,7 +311,7 @@ def evaluate_all(sim: SimulationConfig, cfg: AttackerExperimentConfig, run_dir: 
         det_env = dataclasses.replace(cfg.env, hard_negatives=True, warmup_s=cfg.detector_warmup_s,
                                       episode_s=cfg.detector_episode_s)
         dagents = [a for a in agents if a[0] != "scripted_control"]
-        jobs = [(kind, ref, det_env, sim, cfg.reference_spoofer, seed, allow, str(det_dir))
+        jobs = [(kind, ref, det_env, sim, cfg.reference_spoofer, seed, allow, str(det_dir), sampled)
                 for _, kind, ref, allow in dagents for seed in cfg.detector_seeds]
         out = _parallel(jobs, cfg.workers, _detector_job)
         recs = []
@@ -308,7 +327,7 @@ def evaluate_all(sim: SimulationConfig, cfg: AttackerExperimentConfig, run_dir: 
 
     verdict = h1_verdict(h1, cfg)
     save_json(verdict, run_dir / "h1_verdict.json")
-    curves = load_learning_curves(run_dir / "policies")
+    curves = load_learning_curves(_policy_dir(cfg, run_dir))
     if len(curves):
         curves.to_csv(run_dir / "learning_curves.csv", index=False)
         from src.evaluation.attacker_plots import plot_learning_curves
@@ -382,7 +401,10 @@ def write_report(run_dir: Path, cfg: AttackerExperimentConfig, h1: pd.DataFrame,
              f"Training: {len(cfg.train_seeds)} seed(s) per arm, {cfg.ppo.total_timesteps:,} env steps each, "
              f"episodes of {cfg.env.episode_s:.0f} s at {cfg.env.step_s:.0f} s decisions after a "
              f"{cfg.env.warmup_s:.0f} s warm-up. Evaluation: {len(cfg.eval_seeds)} held-out market seeds, "
-             "deterministic policies, paired with the scripted spoofer and its no-bait control.", "",
+             + ("deterministic policies" if cfg.eval_action == "deterministic"
+                else "sampled actions (as in training; torch seeded by the market seed)")
+             + (f" from `{cfg.policy_dir}`" if cfg.policy_dir else "")
+             + ", paired with the scripted spoofer and its no-bait control.", "",
              "## H1 verdict", "",
              f"**H1 supported in this run: {'YES' if verdict['h1_supported'] else 'NO'}** "
              "(needs a PPO-with-cancel arm that beats the no-cancel baseline on paired seeds *and* shows the "
@@ -419,6 +441,8 @@ def write_report(run_dir: Path, cfg: AttackerExperimentConfig, h1: pd.DataFrame,
 
 
 def run_experiment(sim: SimulationConfig, cfg: AttackerExperimentConfig, stage: str = "all", log=print) -> AttackerResult | None:
+    if cfg.policy_dir and stage in ("train", "all"):
+        raise ValueError("policy_dir points at policies trained elsewhere: run this config with --stage eval")
     run_dir = Path(cfg.output_dir) / cfg.run_name
     run_dir.mkdir(parents=True, exist_ok=True)
     save_yaml({"simulation": sim.to_dict(), "attacker": dataclasses.asdict(cfg)}, run_dir / "config_used.yaml")

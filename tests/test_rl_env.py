@@ -216,3 +216,35 @@ def test_attacker_config_file_loads_with_disjoint_seeds():
     assert train.isdisjoint(cfg.eval_seeds) and train.isdisjoint(cfg.detector_seeds)
     with pytest.raises(ValueError):
         AttackerExperimentConfig(eval_seeds=[100_000])
+
+
+def test_sampled_h1_recheck_config_matches_the_original_run():
+    _, base = load_attacker_config(load_yaml("configs/attacker.yaml"))
+    _, sampled = load_attacker_config(load_yaml("configs/attacker_sampled.yaml"))
+    assert base.eval_action == "deterministic" and base.policy_dir is None
+    assert sampled.eval_action == "sampled" and sampled.policy_dir == "results/attackers/default/policies"
+    # Same seeds, env, arms and reference spoofer: only the action mode and the run folder differ.
+    same = ("eval_seeds", "detector_seeds", "env", "arms", "train_seeds", "reference_spoofer")
+    assert all(getattr(base, k) == getattr(sampled, k) for k in same)
+    with pytest.raises(ValueError):
+        AttackerExperimentConfig(eval_action="greedy")
+
+
+def test_policy_rollouts_sampled_are_reproducible_and_differ_from_deterministic(tmp_path):
+    from stable_baselines3 import PPO
+
+    from src.evaluation.attacker_eval import rollout_policy, run_experiment
+
+    PPO("MlpPolicy", _env(), n_steps=64, batch_size=32, seed=1, device="cpu").save(tmp_path / "p.zip")
+    path, sim = str(tmp_path / "p.zip"), SimulationConfig()
+    s1, a1, _ = rollout_policy(path, SHORT, sim, 7, sampled=True)
+    s2, a2, _ = rollout_policy(path, SHORT, sim, 7, sampled=True)
+    d, ad, _ = rollout_policy(path, SHORT, sim, 7)
+
+    def mine(r, acc):
+        return r.events[r.events["account_id"] == acc].reset_index(drop=True)
+
+    pd.testing.assert_frame_equal(mine(s1, a1), mine(s2, a2))
+    assert not mine(s1, a1).equals(mine(d, ad))
+    with pytest.raises(ValueError):  # policies trained elsewhere are evaluated, never retrained
+        run_experiment(sim, AttackerExperimentConfig(policy_dir=str(tmp_path), output_dir=str(tmp_path)), "all")

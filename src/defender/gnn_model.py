@@ -101,6 +101,14 @@ class GNNConfig:
     max_pos_weight: float = 100.0
     grad_clip: float = 1.0
     seed: int = 0
+    # Model selection: "auprc" = (val AUPRC rounded to 3 decimals, then lower val loss); "loss" = lowest val loss.
+    selection: str = "auprc"
+
+
+def _selection_key(selection: str, auprc: float, val_loss: float) -> tuple:
+    if selection == "loss":
+        return (-val_loss,)
+    return (round(auprc, 3), -val_loss)
 
 
 class TemporalHeteroGNN(nn.Module):
@@ -212,12 +220,14 @@ def train_gnn(
     generation's defender). The starting weights are also the first candidate for model selection, so a
     fine-tune never returns a model that validates worse than where it started.
 
-    Model selection uses validation AUPRC of end-of-episode scores, and breaks
-    ties (AUPRC often saturates at 1.0 on scripted attackers) with the
-    validation loss over all snapshots, which still separates the epochs.
+    Model selection (``cfg.selection``): ``"auprc"`` uses validation AUPRC of end-of-episode scores, and
+    breaks ties (AUPRC often saturates at 1.0 on scripted attackers) with the validation loss over all
+    snapshots; ``"loss"`` uses the validation loss alone. The chosen history entry has ``selected: True``.
     Episodes are given as loader callables so they can live on disk.
     """
     cfg = cfg or GNNConfig()
+    if cfg.selection not in ("auprc", "loss"):
+        raise ValueError(f"selection must be 'auprc' or 'loss', got {cfg.selection!r}")
     torch.manual_seed(cfg.seed)
     rng = np.random.default_rng(cfg.seed)
     model = TemporalHeteroGNN(cfg)
@@ -235,12 +245,14 @@ def train_gnn(
     pos_weight = torch.tensor(min(neg / max(pos, 1), cfg.max_pos_weight))
     loss_fn = nn.BCEWithLogitsLoss(pos_weight=pos_weight)
 
-    best_state, best_key, bad = copy.deepcopy(model.state_dict()), (-1.0, -np.inf), 0
+    best_state, bad = copy.deepcopy(model.state_dict()), 0
+    best_key: tuple = (-np.inf,) if cfg.selection == "loss" else (-1.0, -np.inf)
+    best_index = None
     history = []
     if init_state is not None:
         yv, sv, val_loss = _validate(model, val, loss_fn)
         auprc = float(average_precision_score(yv, sv)) if yv.any() else float("nan")
-        best_key = (round(auprc, 3), -val_loss)
+        best_key, best_index = _selection_key(cfg.selection, auprc, val_loss), 0
         history.append({"epoch": -1, "train_loss": float("nan"), "val_auprc": auprc, "val_loss": val_loss})
         if log:
             log(f"  gnn start     val AUPRC {auprc:.3f}  val loss {val_loss:.4f}")
@@ -265,13 +277,15 @@ def train_gnn(
         if log:
             log(f"  gnn epoch {epoch:2d}  loss {history[-1]['train_loss']:.4f}  "
                 f"val AUPRC {auprc:.3f}  val loss {val_loss:.4f}")
-        key = (round(auprc, 3), -val_loss)
+        key = _selection_key(cfg.selection, auprc, val_loss)
         if key > best_key:
-            best_key, best_state, bad = key, copy.deepcopy(model.state_dict()), 0
+            best_key, best_state, bad, best_index = key, copy.deepcopy(model.state_dict()), 0, len(history) - 1
         else:
             bad += 1
             if bad >= cfg.patience:
                 break
+    for i, h in enumerate(history):
+        h["selected"] = i == best_index
     model.load_state_dict(best_state)
     model.eval()
     return model, history

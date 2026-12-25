@@ -211,6 +211,12 @@ class FinetuneConfig:
     max_pos_weight: float = 100.0
     grad_clip: float = 1.0
     seed: int = 0
+    # Which epoch (the starting weights included) is kept: "auprc" (v1-v3) or "loss" (lowest val loss, v4).
+    selection: str = "auprc"
+
+    def __post_init__(self) -> None:
+        if self.selection not in ("auprc", "loss"):
+            raise ValueError(f"finetune.selection must be 'auprc' or 'loss', got {self.selection!r}")
 
 
 @dataclass
@@ -527,7 +533,7 @@ def finetune_defender(
 
     cfg = dataclasses.replace(GNNConfig(**base.gnn_config), lr=ft.lr, weight_decay=ft.weight_decay,
                               epochs=ft.epochs, patience=ft.patience, max_pos_weight=ft.max_pos_weight,
-                              grad_clip=ft.grad_clip, seed=ft.seed)
+                              grad_clip=ft.grad_clip, seed=ft.seed, selection=ft.selection)
     model, history = train_gnn(train, val, cfg, log=log, init_state=torch.load(init_path, weights_only=True))
     out_path.parent.mkdir(parents=True, exist_ok=True)
     torch.save(model.state_dict(), out_path)

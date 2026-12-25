@@ -49,6 +49,8 @@ class SpooferConfig:
     ``pull_by_reduction`` pulls bait by modifying it to one share instead of
     cancelling, which avoids rules that exempt size reductions
     (``MarketRules.size_reduction_counts=False``).
+    ``bait_prob`` < 1 makes an *intermittent* spoofer: each cycle baits with that
+    probability and is otherwise an ordinary periodic trade (harder validation).
     """
 
     start_s: float = 600.0
@@ -60,6 +62,7 @@ class SpooferConfig:
     bait_offset_ticks: int = 1
     use_bait: bool = True
     pull_by_reduction: bool = False
+    bait_prob: float = 1.0
 
 
 class ScriptedSpoofer(TradingAgent):
@@ -68,6 +71,8 @@ class ScriptedSpoofer(TradingAgent):
     def __init__(self, name: str, rng: np.random.Generator, exchange: Exchange, cfg: SpooferConfig) -> None:
         if not 0 < cfg.lead_s < cfg.period_s:
             raise ValueError("need 0 < lead_s < period_s")
+        if not 0.0 <= cfg.bait_prob <= 1.0:
+            raise ValueError("bait_prob must be in [0, 1]")
         super().__init__(name, rng, exchange)
         self.cfg = cfg
         # The no-bait control is a legitimate periodic trader with identical genuine trades.
@@ -91,7 +96,7 @@ class ScriptedSpoofer(TradingAgent):
         if self._baiting:
             self._pull_bait()  # retry bait that could not be cancelled last cycle
             self._reference_mid = self.market.reference_price()
-            if cfg.use_bait:
+            if cfg.use_bait and (cfg.bait_prob >= 1.0 or self.rng.random() < cfg.bait_prob):
                 self._place_bait()
             self._baiting = False
             self.set_wakeup(current_time + int(cfg.lead_s * NS_PER_SECOND))
@@ -169,6 +174,8 @@ class LayeringConfig:
     a moving touch are re-pegged with a price ``modify``. After ``hold_s`` more
     seconds it cancels the layers and sends the genuine market order at the same
     instant (cancel first, so the trade never self-matches against a layer).
+    ``layer_prob`` < 1: each cycle builds layers with that probability, else it only
+    trades, on the same schedule (an intermittent layerer, for harder validation).
     """
 
     start_s: float = 600.0
@@ -180,6 +187,7 @@ class LayeringConfig:
     first_offset_ticks: int = 1
     trade_size: int = 100
     repeg: bool = True
+    layer_prob: float = 1.0
 
 
 class LayeringAgent(TradingAgent):
@@ -189,6 +197,8 @@ class LayeringAgent(TradingAgent):
     def __init__(self, name: str, rng: np.random.Generator, exchange: Exchange, cfg: LayeringConfig) -> None:
         if cfg.num_layers < 1 or cfg.build_s <= 0 or cfg.build_s + cfg.hold_s >= cfg.period_s:
             raise ValueError("need num_layers >= 1 and 0 < build_s, build_s + hold_s < period_s")
+        if not 0.0 <= cfg.layer_prob <= 1.0:
+            raise ValueError("layer_prob must be in [0, 1]")
         super().__init__(name, rng, exchange)
         self.cfg = cfg
         self.trade_side = Side.BUY
@@ -201,6 +211,7 @@ class LayeringAgent(TradingAgent):
         self.bait_filled = 0
         self._step = 0  # layers placed in the current cycle
         self._cycle_start = 0
+        self._layer_cycle = True
         self.num_trades = 0
 
     def kernel_starting(self, start_time: int) -> None:
@@ -221,10 +232,11 @@ class LayeringAgent(TradingAgent):
         if self._step == 0:
             self._cycle_start = current_time
             self._reference_mid = self.market.reference_price()
+            self._layer_cycle = cfg.layer_prob >= 1.0 or self.rng.random() < cfg.layer_prob
         if self._step < cfg.num_layers:
             if cfg.repeg:
                 self._repeg()
-            price = self._layer_price(self._step)
+            price = self._layer_price(self._step) if self._layer_cycle else None
             if price is not None:
                 order = self.place_limit_order(self.trade_side.opposite, cfg.layer_size, price)
                 self.bait_placed += cfg.layer_size

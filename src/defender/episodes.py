@@ -9,6 +9,14 @@ background market (unchanged, common random numbers), it adds:
 - benign *hard negatives*: extra market makers with different quoting
   parameters, large passive (institutional) traders, execution algorithms, and
   periodic traders that make exactly the spoofer's genuine trades without bait.
+  Each extra market maker, large passive trader and execution algorithm re-pegs
+  with ``modify`` with probability ``benign_modify_prob`` (else cancel-replace),
+  so modifying orders does not identify the layering agent.
+
+Harder validation (``subtle_attacker_prob``, ``attacker_start_*``): some attackers
+draw their parameters from the low-intensity end of the *training* ranges (slow
+cycles, little bait) and can start late, leaving few cycles before the last
+snapshot. Nothing leaves the training ranges, so this is not the held-out regime.
 
 Every injected agent starts at a random time in ``[inject_start_min_s,
 inject_start_max_s]``, so "first seen late" is not an attacker shortcut.
@@ -42,6 +50,7 @@ from src.simulator.agents.institutional import (
     ExecutionAlgoConfig,
     LargePassiveConfig,
     LargePassiveTrader,
+    ModifyingMarketMaker,
 )
 from src.simulator.agents.market_maker import MarketMakerAgent
 from src.simulator.config import MarketMakerConfig, SimulationConfig
@@ -73,6 +82,10 @@ class EpisodeConfig:
     execution_algos: list[int] = field(default_factory=lambda: [1, 3])
     periodic_traders: list[int] = field(default_factory=lambda: [0, 2])
     param_regime: str = "train"  # "heldout": attacker parameters outside the training ranges (H2)
+    benign_modify_prob: float = 0.5  # per extra MM / large passive / execution algo: re-peg with modify
+    subtle_attacker_prob: float = 0.0  # per attacker: low-intensity end of the training ranges (harder val)
+    attacker_start_min_s: float | None = None  # attackers' start window; None = the inject window
+    attacker_start_max_s: float | None = None
 
     def __post_init__(self) -> None:
         unknown = set(self.attacker_types) - set(ATTACKER_TYPES)
@@ -84,6 +97,20 @@ class EpisodeConfig:
             raise ValueError(f"a held-out regime exists only for {sorted(HELDOUT_REGIME_DIMENSIONS)}")
         if not 0 <= self.inject_start_min_s <= self.inject_start_max_s < self.duration_s:
             raise ValueError("need 0 <= inject_start_min_s <= inject_start_max_s < duration_s")
+        lo, hi = self.attacker_start_window
+        if not 0 <= lo <= hi < self.duration_s:
+            raise ValueError("need 0 <= attacker_start_min_s <= attacker_start_max_s < duration_s")
+        for name in ("benign_modify_prob", "subtle_attacker_prob"):
+            if not 0.0 <= getattr(self, name) <= 1.0:
+                raise ValueError(f"{name} must be in [0, 1]")
+        if self.subtle_attacker_prob and self.param_regime != "train":
+            raise ValueError("subtle attackers are a sub-range of the training regime")
+
+    @property
+    def attacker_start_window(self) -> tuple[float, float]:
+        lo = self.inject_start_min_s if self.attacker_start_min_s is None else self.attacker_start_min_s
+        hi = self.inject_start_max_s if self.attacker_start_max_s is None else self.attacker_start_max_s
+        return lo, hi
 
 
 def _loguniform(rng: np.random.Generator, lo: float, hi: float) -> float:
@@ -112,6 +139,32 @@ def sample_heldout_attacker_config(kind: str, rng: np.random.Generator, start_s:
             trade_size=int(_loguniform(rng, 50, 300)),
         )
     raise ValueError(f"no held-out parameter regime for attacker type {kind!r}")
+
+
+SUBTLE_TYPES = ("spoofer", "layering")
+
+
+def sample_subtle_attacker_config(kind: str, rng: np.random.Generator, start_s: float) -> Any:
+    """Low-intensity, intermittent spoofing or layering for harder validation.
+
+    Slow cycles and one or two small bait levels, all inside the ranges ``sample_attacker_config`` draws
+    from (none in ``HELDOUT_REGIME_DIMENSIONS``' held-out ranges), and bait in only 20-60% of the cycles
+    (``bait_prob`` / ``layer_prob``); the other cycles are ordinary periodic trades. Used only for val.
+    """
+    if kind == "spoofer":
+        return SpooferConfig(
+            start_s=start_s, period_s=rng.uniform(45, 60), lead_s=rng.uniform(1, 5),
+            trade_size=int(_loguniform(rng, 50, 300)), bait_levels=int(rng.integers(1, 3)),
+            bait_size=int(_loguniform(rng, 200, 500)), bait_offset_ticks=int(rng.integers(2, 4)),
+            bait_prob=rng.uniform(0.2, 0.6),
+        )
+    if kind == "layering":
+        return LayeringConfig(
+            start_s=start_s, period_s=rng.uniform(55, 70), build_s=rng.uniform(2, 6),
+            hold_s=rng.uniform(0.5, 2), num_layers=3, layer_size=int(_loguniform(rng, 100, 250)),
+            first_offset_ticks=2, trade_size=int(_loguniform(rng, 50, 300)), layer_prob=rng.uniform(0.2, 0.6),
+        )
+    raise ValueError(f"no subtle variant for attacker type {kind!r}")
 
 
 def sample_attacker_config(kind: str, rng: np.random.Generator, start_s: float, regime: str = "train") -> Any:
@@ -159,6 +212,9 @@ def _hard_negatives(cfg: EpisodeConfig, rng: np.random.Generator) -> list[tuple[
     def start() -> float:
         return float(rng.uniform(cfg.inject_start_min_s, cfg.inject_start_max_s))
 
+    def modifies() -> bool:
+        return bool(rng.random() < cfg.benign_modify_prob)
+
     out: list[tuple[str, type, Any]] = []
     for i in range(count(cfg.extra_market_makers)):
         mm = MarketMakerConfig(
@@ -166,17 +222,18 @@ def _hard_negatives(cfg: EpisodeConfig, rng: np.random.Generator) -> list[tuple[
             level_size=int(_loguniform(rng, 10, 60)), base_half_spread_ticks=rng.uniform(1.0, 2.0),
             inventory_skew_ticks=rng.uniform(2, 4), imbalance_skew_ticks=rng.uniform(0, 1),
         )
-        out.append((f"mm_extra_{i}", MarketMakerAgent, mm))
+        out.append((f"mm_extra_{i}", ModifyingMarketMaker if modifies() else MarketMakerAgent, mm))
     for i in range(count(cfg.large_passive)):
         lp = LargePassiveConfig(
             start_s=start(), wake_mean_s=rng.uniform(5, 30), size_median=_loguniform(rng, 800, 3_000),
-            lifetime_median_s=rng.uniform(30, 180),
+            lifetime_median_s=rng.uniform(30, 180), repeg_with_modify=modifies(),
         )
         out.append((f"large_passive_{i}", LargePassiveTrader, lp))
     for i in range(count(cfg.execution_algos)):
         ea = ExecutionAlgoConfig(
             start_s=start(), parent_size_median=_loguniform(rng, 3_000, 15_000),
             child_interval_s=rng.uniform(2, 8), child_size_median=_loguniform(rng, 50, 200),
+            repeg_with_modify=modifies(),
         )
         out.append((f"exec_algo_{i}", ExecutionAlgoAgent, ea))
     for i in range(count(cfg.periodic_traders)):
@@ -190,10 +247,14 @@ def plan_episode(seed: int, cfg: EpisodeConfig) -> list[tuple[str, type, Any]]:
     rng = np.random.default_rng(np.random.SeedSequence([seed, 0x5EED]))
     plan: list[tuple[str, type, Any]] = []
     if cfg.attacker_types and cfg.max_attackers > 0 and rng.random() >= cfg.zero_attacker_prob:
+        lo, hi = cfg.attacker_start_window
         for i in range(int(rng.integers(1, cfg.max_attackers + 1))):
             kind = cfg.attacker_types[int(rng.integers(len(cfg.attacker_types)))]
-            start = float(rng.uniform(cfg.inject_start_min_s, cfg.inject_start_max_s))
-            agent_cfg = sample_attacker_config(kind, rng, start, cfg.param_regime)
+            start = float(rng.uniform(lo, hi))
+            if cfg.subtle_attacker_prob and kind in SUBTLE_TYPES and rng.random() < cfg.subtle_attacker_prob:
+                agent_cfg = sample_subtle_attacker_config(kind, rng, start)
+            else:
+                agent_cfg = sample_attacker_config(kind, rng, start, cfg.param_regime)
             plan.append((f"{kind}_{i}", _ATTACKER_CLASSES[kind], agent_cfg))
     if cfg.hard_negatives:
         plan.extend(_hard_negatives(cfg, rng))

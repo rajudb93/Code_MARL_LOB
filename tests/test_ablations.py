@@ -160,3 +160,11 @@ def test_analysis_reports_paired_differences():
 
 def test_config_file_matches_defaults():
     assert load_config(load_yaml("configs/ablations.yaml")) == AblationConfig()
+
+
+def test_seed_mean_diff_without_episodes_or_positives_returns_nan():
+    """Tiny smoke runs can leave a held-out group empty; the analysis must not crash (Milestone 6 smoke profile)."""
+    empty = pd.DataFrame({"episode": [], "label": [], "a": [], "b": []})
+    assert all(np.isnan(v) for v in seed_mean_diff(empty, ["a"], ["b"], n_boot=10))
+    no_pos = pd.DataFrame({"episode": [1, 1, 2], "label": [0, 0, 0], "a": [0.1, 0.2, 0.3], "b": [0.3, 0.2, 0.1]})
+    assert all(np.isnan(v) for v in seed_mean_diff(no_pos, ["a"], ["b"], n_boot=10))

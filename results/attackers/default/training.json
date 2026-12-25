@@ -1,0 +1,26 @@
+[
+  {
+    "arm": "ppo_cancel",
+    "seed": 0,
+    "wall_s": 2388.4109320999123,
+    "model": "results\\attackers\\default\\policies\\ppo_cancel_seed0.zip"
+  },
+  {
+    "arm": "ppo_cancel",
+    "seed": 1,
+    "wall_s": 2391.2992216998246,
+    "model": "results\\attackers\\default\\policies\\ppo_cancel_seed1.zip"
+  },
+  {
+    "arm": "ppo_no_cancel",
+    "seed": 0,
+    "wall_s": 2091.8141496998724,
+    "model": "results\\attackers\\default\\policies\\ppo_no_cancel_seed0.zip"
+  },
+  {
+    "arm": "ppo_no_cancel",
+    "seed": 1,
+    "wall_s": 2102.146379899932,
+    "model": "results\\attackers\\default\\policies\\ppo_no_cancel_seed1.zip"
+  }
+]

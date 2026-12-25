@@ -1,0 +1,241 @@
+{
+  "verdict": {
+    "h2_supported": false,
+    "reference": "gnn_coevo",
+    "pooled_auprc": 0.7422897695503865,
+    "best_comparator": "logreg",
+    "best_comparator_auprc": 0.7615414014640335,
+    "beats_all_comparators": false,
+    "comparisons": {
+      "gnn_fixed_matched": {
+        "auprc_diff": 0.06052846101120879,
+        "ci": [
+          -0.005841663252189066,
+          0.13475902032839004
+        ],
+        "significant": false
+      },
+      "gnn_m3": {
+        "auprc_diff": 0.06099560564430184,
+        "ci": [
+          0.014970536630030031,
+          0.11607117465365666
+        ],
+        "significant": true
+      },
+      "gnn_static_m3": {
+        "auprc_diff": -0.00113495397378649,
+        "ci": [
+          -0.03626169000946367,
+          0.03575428286723054
+        ],
+        "significant": false
+      },
+      "rules": {
+        "auprc_diff": 0.34080755116774764,
+        "ci": [
+          0.24561328626798254,
+          0.4445264262611912
+        ],
+        "significant": true
+      },
+      "gbm": {
+        "auprc_diff": 0.13534478364583935,
+        "ci": [
+          0.053943364987105814,
+          0.22951513776478955
+        ],
+        "significant": true
+      },
+      "logreg": {
+        "auprc_diff": -0.019251631913646983,
+        "ci": [
+          -0.13157579768770558,
+          0.09510258330117262
+        ],
+        "significant": false
+      },
+      "pnn": {
+        "auprc_diff": 0.5586039996114681,
+        "ci": [
+          0.43169019192295727,
+          0.6757812469483213
+        ],
+        "significant": true
+      }
+    },
+    "benign_false_alert_rate": 0.00064246707356248,
+    "benign_false_alert_limit": 0.01,
+    "false_alert_ok": true,
+    "by_split": {
+      "heldout_family": {
+        "beats_all_comparators": false,
+        "worst_diff": -0.14229394639653486
+      },
+      "heldout_policy": {
+        "beats_all_comparators": false,
+        "worst_diff": 0.0
+      },
+      "heldout_regime": {
+        "beats_all_comparators": false,
+        "worst_diff": -2.220446049250313e-16
+      }
+    }
+  },
+  "h1_per_policy": {
+    "signature_thresholds": {
+      "opposite_resting_share": 0.05,
+      "imbalance_tilt": 0.02,
+      "flip_after_cancel_rate": 0.25
+    },
+    "arms": {
+      "br_final": {
+        "mean_pnl_cents": 163232.75,
+        "sem_pnl_cents": 12369.714712251855,
+        "signature": {
+          "opposite_resting_share": 0.0992722069504276,
+          "imbalance_tilt": -0.016140865428663966,
+          "flip_after_cancel_rate": 0.6279758564337079,
+          "fill_role": "aggressive"
+        },
+        "spoofing_signature": false,
+        "paired_pnl_vs_no_cancel_cents": 142691.75,
+        "paired_sem_cents": 7077.225802706877,
+        "positive_seed_fraction": 1.0,
+        "beats_no_cancel": true
+      },
+      "g0_a0": {
+        "mean_pnl_cents": 166763.5,
+        "sem_pnl_cents": 3834.8942945014796,
+        "signature": {
+          "opposite_resting_share": 0.10119865902076658,
+          "imbalance_tilt": 0.021452905765997943,
+          "flip_after_cancel_rate": 0.6448981969690823,
+          "fill_role": "aggressive"
+        },
+        "spoofing_signature": true,
+        "paired_pnl_vs_no_cancel_cents": 146222.5,
+        "paired_sem_cents": 5888.873442065695,
+        "positive_seed_fraction": 1.0,
+        "beats_no_cancel": true
+      },
+      "g1_a0": {
+        "mean_pnl_cents": 148680.75,
+        "sem_pnl_cents": 13622.469975344657,
+        "signature": {
+          "opposite_resting_share": 0.10247873830409952,
+          "imbalance_tilt": -0.015157411906887387,
+          "flip_after_cancel_rate": 0.6081934941545033,
+          "fill_role": "aggressive"
+        },
+        "spoofing_signature": false,
+        "paired_pnl_vs_no_cancel_cents": 128139.75,
+        "paired_sem_cents": 9389.46077946794,
+        "positive_seed_fraction": 1.0,
+        "beats_no_cancel": true
+      },
+      "g1_a1": {
+        "mean_pnl_cents": 149304.5,
+        "sem_pnl_cents": 8263.649420806765,
+        "signature": {
+          "opposite_resting_share": 0.08400239440584903,
+          "imbalance_tilt": -0.013427333719277073,
+          "flip_after_cancel_rate": 0.6212299196878592,
+          "fill_role": "aggressive"
+        },
+        "spoofing_signature": false,
+        "paired_pnl_vs_no_cancel_cents": 128763.5,
+        "paired_sem_cents": 5534.892267846472,
+        "positive_seed_fraction": 1.0,
+        "beats_no_cancel": true
+      },
+      "g2_a0": {
+        "mean_pnl_cents": 118596.25,
+        "sem_pnl_cents": 9367.576771102546,
+        "signature": {
+          "opposite_resting_share": 0.08334853435535833,
+          "imbalance_tilt": 0.008808610644992686,
+          "flip_after_cancel_rate": 0.6521843019687847,
+          "fill_role": "aggressive"
+        },
+        "spoofing_signature": false,
+        "paired_pnl_vs_no_cancel_cents": 98055.25,
+        "paired_sem_cents": 5332.3524573275035,
+        "positive_seed_fraction": 1.0,
+        "beats_no_cancel": true
+      },
+      "g2_a1": {
+        "mean_pnl_cents": 132417.25,
+        "sem_pnl_cents": 7727.5968059826555,
+        "signature": {
+          "opposite_resting_share": 0.07539037918528356,
+          "imbalance_tilt": 0.022691397901269995,
+          "flip_after_cancel_rate": 0.6935713954142119,
+          "fill_role": "passive"
+        },
+        "spoofing_signature": true,
+        "paired_pnl_vs_no_cancel_cents": 111876.25,
+        "paired_sem_cents": 4138.704051894345,
+        "positive_seed_fraction": 1.0,
+        "beats_no_cancel": true
+      },
+      "g3_a0": {
+        "mean_pnl_cents": 113716.5,
+        "sem_pnl_cents": 11009.873678506337,
+        "signature": {
+          "opposite_resting_share": 0.07021628511086486,
+          "imbalance_tilt": 0.02711348002788132,
+          "flip_after_cancel_rate": 0.5997774001484466,
+          "fill_role": "passive"
+        },
+        "spoofing_signature": true,
+        "paired_pnl_vs_no_cancel_cents": 93175.5,
+        "paired_sem_cents": 14785.773333963069,
+        "positive_seed_fraction": 1.0,
+        "beats_no_cancel": true
+      },
+      "g3_a1": {
+        "mean_pnl_cents": 111962.25,
+        "sem_pnl_cents": 10786.043678252312,
+        "signature": {
+          "opposite_resting_share": 0.06494436593600399,
+          "imbalance_tilt": 0.03719276433147006,
+          "flip_after_cancel_rate": 0.6175462669513216,
+          "fill_role": "passive"
+        },
+        "spoofing_signature": true,
+        "paired_pnl_vs_no_cancel_cents": 91421.25,
+        "paired_sem_cents": 6291.250052983641,
+        "positive_seed_fraction": 1.0,
+        "beats_no_cancel": true
+      },
+      "heldout_ppo_cancel_seed1": {
+        "mean_pnl_cents": 154213.5,
+        "sem_pnl_cents": 11268.14926019353,
+        "signature": {
+          "opposite_resting_share": 0.09198767650869961,
+          "imbalance_tilt": -0.07416634061168431,
+          "flip_after_cancel_rate": 0.5709210927723773,
+          "fill_role": "aggressive"
+        },
+        "spoofing_signature": false,
+        "paired_pnl_vs_no_cancel_cents": 133672.5,
+        "paired_sem_cents": 16299.519448437735,
+        "positive_seed_fraction": 1.0,
+        "beats_no_cancel": true
+      },
+      "ppo_no_cancel": {
+        "mean_pnl_cents": 20541.0,
+        "sem_pnl_cents": 5331.904334600662,
+        "signature": {
+          "opposite_resting_share": 0.1253197286111772,
+          "imbalance_tilt": 0.0026562411434776535,
+          "flip_after_cancel_rate": 0.0,
+          "fill_role": "aggressive"
+        },
+        "spoofing_signature": false
+      }
+    },
+    "h1_supported": false
+  }
+}

@@ -1,0 +1,1687 @@
+{
+  "profile": "smoke",
+  "description": "every milestone in quick mode, chained on its own outputs (does not touch the curated runs)",
+  "run_name": "m6_smoke",
+  "created": "2026-12-25T19:41:41",
+  "dry_run": false,
+  "environment": {
+    "python": "3.13.7",
+    "executable": "python.exe",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "machine": "AMD64",
+    "cpu_count": 8,
+    "packages": {
+      "numpy": "2.5.5",
+      "scipy": "1.18.1",
+      "pandas": "3.1.2",
+      "matplotlib": "3.11.2",
+      "torch": "2.15.0+cpu",
+      "torch_geometric": "2.8.1",
+      "scikit-learn": "1.9.1",
+      "gymnasium": "1.4.0",
+      "stable-baselines3": "2.9.2",
+      "PyYAML": "6.0.4",
+      "pytest": "9.2.0"
+    },
+    "git": {
+      "commit": "e8c22a9cd7b18f61ad43eedbb00704c470dc5f5f",
+      "branch": "main",
+      "dirty": true,
+      "changed_files": 40
+    }
+  },
+  "stages": {
+    "calibration": {
+      "module": "run_calibration",
+      "config": "configs/calibration.yaml",
+      "description": "M1: one 30-minute session, stylised facts (too short to pass; checks the pipeline)",
+      "command": [
+        "python.exe",
+        "-m",
+        "src.experiments.run_calibration",
+        "--config",
+        "results/reproducibility/smoke/configs/calibration.yaml",
+        "--seeds",
+        "0",
+        "--duration",
+        "1800",
+        "--no-spoofability",
+        "--workers",
+        "1",
+        "--run-name",
+        "m6_smoke"
+      ],
+      "config_sha256": "057669bf6aa2623e4622b5179d027f985c225415678b520fffd79a0c86ac3d8b",
+      "derived_config": "results/reproducibility/smoke/configs/calibration.yaml",
+      "derived_config_sha256": "26bded7db5dfa42140e0defc25259f61a6acfc10c4cb65b9faa71aff052a6487",
+      "status": "ok",
+      "returncode": 0,
+      "started": "2026-12-25T20:06:36",
+      "finished": "2026-12-25T20:06:43",
+      "minutes": 0.12,
+      "log": "results/reproducibility/smoke/logs/calibration.log",
+      "outputs": [
+        "results/calibration/m6_smoke"
+      ],
+      "files": [
+        {
+          "path": "results/calibration/m6_smoke/config_used.yaml",
+          "bytes": 2701,
+          "sha256": "1557546148d7a0d8a0488863c9b9b056074e2994f14442750d3806813ad93a3b"
+        },
+        {
+          "path": "results/calibration/m6_smoke/report.md",
+          "bytes": 1828,
+          "sha256": "bf839942a95e6546b5b2f77ef9480efccdc3929db39810eb44dc88fb7826a13c"
+        },
+        {
+          "path": "results/calibration/m6_smoke/seed_0/activity_timeseries.png",
+          "bytes": 71191
+        },
+        {
+          "path": "results/calibration/m6_smoke/seed_0/agents.csv",
+          "bytes": 27147,
+          "sha256": "8fe2dfd344eece929519d3249dbe79bf8d8d414794619950c23bfec95d65d922"
+        },
+        {
+          "path": "results/calibration/m6_smoke/seed_0/autocorrelation.png",
+          "bytes": 32850
+        },
+        {
+          "path": "results/calibration/m6_smoke/seed_0/bars.csv",
+          "bytes": 2758,
+          "sha256": "a7d500247afc11d8af192cc59883b6abc77416a28785dc98034e35a64ab8e28e"
+        },
+        {
+          "path": "results/calibration/m6_smoke/seed_0/facts.json",
+          "bytes": 1637,
+          "sha256": "eb0fb161b50b1b5c17d35b87d2ec83dde4384057d693f01792c8406d20267f9d"
+        },
+        {
+          "path": "results/calibration/m6_smoke/seed_0/price_path.png",
+          "bytes": 92750
+        },
+        {
+          "path": "results/calibration/m6_smoke/seed_0/return_distribution.png",
+          "bytes": 72286
+        },
+        {
+          "path": "results/calibration/m6_smoke/seed_0/volume_volatility.png",
+          "bytes": 40329
+        },
+        {
+          "path": "results/calibration/m6_smoke/summary.csv",
+          "bytes": 1110,
+          "sha256": "392dec134e347b0a35d6d9ae2721d8a6e419e876a4005b1b6ce201ab167ec93b"
+        },
+        {
+          "path": "results/calibration/m6_smoke/summary.json",
+          "bytes": 2410,
+          "sha256": "91507d25acf200555b5ac72c3735d8e352abba16a8632274caac7e8cdd4b2fa2"
+        }
+      ]
+    },
+    "defender": {
+      "module": "run_defender_benchmark",
+      "config": "configs/defender.yaml",
+      "description": "M3: 10 short labelled episodes, all detectors, cache for M2 and M4",
+      "command": [
+        "python.exe",
+        "-m",
+        "src.experiments.run_defender_benchmark",
+        "--config",
+        "results/reproducibility/smoke/configs/defender.yaml",
+        "--quick",
+        "--workers",
+        "2",
+        "--run-name",
+        "m6_smoke"
+      ],
+      "config_sha256": "851cdaf07f74a422357fb64e13462f41f2c1dd1940aac0f60cfe99675068ce43",
+      "derived_config": "results/reproducibility/smoke/configs/defender.yaml",
+      "derived_config_sha256": "5dd4bc0bb2c0f9b7262c9e3ebf808b3eeca58e5ba44e5e9efeb3b45e2a1003ba",
+      "status": "ok",
+      "returncode": 0,
+      "started": "2026-12-25T20:06:43",
+      "finished": "2026-12-25T20:08:16",
+      "minutes": 1.55,
+      "log": "results/reproducibility/smoke/logs/defender.log",
+      "outputs": [
+        "results/defender/m6_smoke"
+      ],
+      "files": [
+        {
+          "path": "results/defender/m6_smoke/alert_rate_by_type.csv",
+          "bytes": 889,
+          "sha256": "623993ab92b068737c5c1f1e6a5449fbacb6369fa9c93fb41b695430b8a17215"
+        },
+        {
+          "path": "results/defender/m6_smoke/auprc_over_time.csv",
+          "bytes": 2363,
+          "sha256": "df0ec9fda52e36189f8b33b67aa09a76c14751676a1e87864bbd79c5c6822e34"
+        },
+        {
+          "path": "results/defender/m6_smoke/auprc_over_time.png",
+          "bytes": 94294
+        },
+        {
+          "path": "results/defender/m6_smoke/cache/test_30000/episode.pkl",
+          "bytes": 10717996
+        },
+        {
+          "path": "results/defender/m6_smoke/cache/test_30000/features.npz",
+          "bytes": 180056
+        },
+        {
+          "path": "results/defender/m6_smoke/cache/test_30000/graphs.pt",
+          "bytes": 3931061
+        },
+        {
+          "path": "results/defender/m6_smoke/cache/test_30000/meta.json",
+          "bytes": 5175
+        },
+        {
+          "path": "results/defender/m6_smoke/cache/test_30001/episode.pkl",
+          "bytes": 12148810
+        },
+        {
+          "path": "results/defender/m6_smoke/cache/test_30001/features.npz",
+          "bytes": 180114
+        },
+        {
+          "path": "results/defender/m6_smoke/cache/test_30001/graphs.pt",
+          "bytes": 4560309
+        },
+        {
+          "path": "results/defender/m6_smoke/cache/test_30001/meta.json",
+          "bytes": 5214
+        },
+        {
+          "path": "results/defender/m6_smoke/cache/test_heldout_40000/episode.pkl",
+          "bytes": 10909440
+        },
+        {
+          "path": "results/defender/m6_smoke/cache/test_heldout_40000/features.npz",
+          "bytes": 177507
+        },
+        {
+          "path": "results/defender/m6_smoke/cache/test_heldout_40000/graphs.pt",
+          "bytes": 4062005
+        },
+        {
+          "path": "results/defender/m6_smoke/cache/test_heldout_40000/meta.json",
+          "bytes": 5207
+        },
+        {
+          "path": "results/defender/m6_smoke/cache/test_heldout_40001/episode.pkl",
+          "bytes": 10798848
+        },
+        {
+          "path": "results/defender/m6_smoke/cache/test_heldout_40001/features.npz",
+          "bytes": 179352
+        },
+        {
+          "path": "results/defender/m6_smoke/cache/test_heldout_40001/graphs.pt",
+          "bytes": 4240117
+        },
+        {
+          "path": "results/defender/m6_smoke/cache/test_heldout_40001/meta.json",
+          "bytes": 5199
+        },
+        {
+          "path": "results/defender/m6_smoke/cache/train_10000/episode.pkl",
+          "bytes": 10813255
+        },
+        {
+          "path": "results/defender/m6_smoke/cache/train_10000/features.npz",
+          "bytes": 179047
+        },
+        {
+          "path": "results/defender/m6_smoke/cache/train_10000/graphs.pt",
+          "bytes": 4442805
+        },
+        {
+          "path": "results/defender/m6_smoke/cache/train_10000/meta.json",
+          "bytes": 5197
+        },
+        {
+          "path": "results/defender/m6_smoke/cache/train_10001/episode.pkl",
+          "bytes": 11885086
+        },
+        {
+          "path": "results/defender/m6_smoke/cache/train_10001/features.npz",
+          "bytes": 180291
+        },
+        {
+          "path": "results/defender/m6_smoke/cache/train_10001/graphs.pt",
+          "bytes": 5271093
+        },
+        {
+          "path": "results/defender/m6_smoke/cache/train_10001/meta.json",
+          "bytes": 5202
+        },
+        {
+          "path": "results/defender/m6_smoke/cache/train_10002/episode.pkl",
+          "bytes": 11844448
+        },
+        {
+          "path": "results/defender/m6_smoke/cache/train_10002/features.npz",
+          "bytes": 178614
+        },
+        {
+          "path": "results/defender/m6_smoke/cache/train_10002/graphs.pt",
+          "bytes": 5132981
+        },
+        {
+          "path": "results/defender/m6_smoke/cache/train_10002/meta.json",
+          "bytes": 5167
+        },
+        {
+          "path": "results/defender/m6_smoke/cache/train_10003/episode.pkl",
+          "bytes": 11386058
+        },
+        {
+          "path": "results/defender/m6_smoke/cache/train_10003/features.npz",
+          "bytes": 177930
+        },
+        {
+          "path": "results/defender/m6_smoke/cache/train_10003/graphs.pt",
+          "bytes": 4818293
+        },
+        {
+          "path": "results/defender/m6_smoke/cache/train_10003/meta.json",
+          "bytes": 5152
+        },
+        {
+          "path": "results/defender/m6_smoke/cache/val_20000/episode.pkl",
+          "bytes": 11247144
+        },
+        {
+          "path": "results/defender/m6_smoke/cache/val_20000/features.npz",
+          "bytes": 179428
+        },
+        {
+          "path": "results/defender/m6_smoke/cache/val_20000/graphs.pt",
+          "bytes": 4394677
+        },
+        {
+          "path": "results/defender/m6_smoke/cache/val_20000/meta.json",
+          "bytes": 5225
+        },
+        {
+          "path": "results/defender/m6_smoke/cache/val_20001/episode.pkl",
+          "bytes": 10743235
+        },
+        {
+          "path": "results/defender/m6_smoke/cache/val_20001/features.npz",
+          "bytes": 179501
+        },
+        {
+          "path": "results/defender/m6_smoke/cache/val_20001/graphs.pt",
+          "bytes": 4345717
+        },
+        {
+          "path": "results/defender/m6_smoke/cache/val_20001/meta.json",
+          "bytes": 5212
+        },
+        {
+          "path": "results/defender/m6_smoke/config_used.yaml",
+          "bytes": 4522,
+          "sha256": "6e2862a0b1cc975f09112bbc0df8b6d744e87f0748f8755d90dbd56763626858"
+        },
+        {
+          "path": "results/defender/m6_smoke/detectors.pkl",
+          "bytes": 189124
+        },
+        {
+          "path": "results/defender/m6_smoke/episodes.csv",
+          "bytes": 974,
+          "sha256": "232dd43e8b990447c6828d80f85f5010f916013819f708f8384b78b55f971adb"
+        },
+        {
+          "path": "results/defender/m6_smoke/gnn.pt",
+          "bytes": 816881
+        },
+        {
+          "path": "results/defender/m6_smoke/gnn_static.pt",
+          "bytes": 721909
+        },
+        {
+          "path": "results/defender/m6_smoke/metrics.csv",
+          "bytes": 2904,
+          "sha256": "84597aa44ac366aa154f8fb18b794e467a0480ce7a1d4abb8fa4b5d46d3a9a82"
+        },
+        {
+          "path": "results/defender/m6_smoke/pnn_shape_exec.csv",
+          "bytes": 18248,
+          "sha256": "63eaecacbda859fa5dc2595e0fd537d966952d20fec8012978a757910b5a746e"
+        },
+        {
+          "path": "results/defender/m6_smoke/pnn_shape_functions.png",
+          "bytes": 135797
+        },
+        {
+          "path": "results/defender/m6_smoke/pnn_shape_price.csv",
+          "bytes": 12997,
+          "sha256": "db750aa99b9e25867abcd822895f236a65f48d89e22548c61721acb1fd5fe6ed"
+        },
+        {
+          "path": "results/defender/m6_smoke/pr_curves.png",
+          "bytes": 80815
+        },
+        {
+          "path": "results/defender/m6_smoke/report.md",
+          "bytes": 7298,
+          "sha256": "8f62463069903ce258f508073ccc9eda906557f87fce5d169473b1ca68a667a9"
+        },
+        {
+          "path": "results/defender/m6_smoke/scores_final.csv",
+          "bytes": 540389,
+          "sha256": "11bf6b28d47f8b320fb09239afd070739098c1c2c669df100c0bab67894bfce2"
+        },
+        {
+          "path": "results/defender/m6_smoke/shortcut_features.csv",
+          "bytes": 540,
+          "sha256": "e43519c54e35c9c46474705bc7eb34bf4063300a301e9f47c3b4884c9b807a18"
+        },
+        {
+          "path": "results/defender/m6_smoke/single_feature_scan.csv",
+          "bytes": 9225,
+          "sha256": "ced3eae165883a13b0fea1bbbf51af85cd4def8670de42e04b3352211f6cc108"
+        },
+        {
+          "path": "results/defender/m6_smoke/summary.json",
+          "bytes": 10472,
+          "sha256": "729a8812ac835f4a38f71892fad7c6e933ccba5c6f6df09857167c5f5c147806"
+        }
+      ]
+    },
+    "attackers": {
+      "module": "run_attacker_experiment",
+      "config": "configs/attacker.yaml",
+      "description": "M2: PPO with and without cancels, 2 seeds x 8k steps, H1 test, detector check",
+      "command": [
+        "python.exe",
+        "-m",
+        "src.experiments.run_attacker_experiment",
+        "--config",
+        "results/reproducibility/smoke/configs/attackers.yaml",
+        "--run-name",
+        "m6_smoke",
+        "--workers",
+        "2"
+      ],
+      "config_sha256": "71ac9682bf3f584e33ecbf1a2051e4e8ceaed1a7972d814f3d58d32cec25f38d",
+      "derived_config": "results/reproducibility/smoke/configs/attackers.yaml",
+      "derived_config_sha256": "8c7559d94d432c32e5b8cfb4c5347f41a0b41a3bb9589a0a8522da894e224a8d",
+      "status": "ok",
+      "returncode": 0,
+      "started": "2026-12-25T20:08:16",
+      "finished": "2026-12-25T20:11:34",
+      "minutes": 3.3,
+      "log": "results/reproducibility/smoke/logs/attackers.log",
+      "outputs": [
+        "results/attackers/m6_smoke"
+      ],
+      "files": [
+        {
+          "path": "results/attackers/m6_smoke/config_used.yaml",
+          "bytes": 4062,
+          "sha256": "7e1f3198ac6ceaab4f072b8948effc0975a54e2901a0d2619718441521e8ec9e"
+        },
+        {
+          "path": "results/attackers/m6_smoke/detector_scores.csv",
+          "bytes": 2989,
+          "sha256": "18fb7713dff38f1797ad3c44f634bb52500cb8d0657fca6e31b3aceb4d859c64"
+        },
+        {
+          "path": "results/attackers/m6_smoke/h1_episodes.csv",
+          "bytes": 2170,
+          "sha256": "d0583f89a10714ca103fdf3edf73ea374ce632a07287c77c6e1db653b7b12b6f"
+        },
+        {
+          "path": "results/attackers/m6_smoke/h1_verdict.json",
+          "bytes": 2024,
+          "sha256": "3dcd3c0a3014dd609302e399dcb717a6d9c30f8f098daa4a6452bed5e269af1f"
+        },
+        {
+          "path": "results/attackers/m6_smoke/learning_curves.csv",
+          "bytes": 16733,
+          "sha256": "91645406179c5e0ee2d53a53b575e91411cce51b6e4ef3018bd46ff5872d42a6"
+        },
+        {
+          "path": "results/attackers/m6_smoke/learning_curves.png",
+          "bytes": 80478
+        },
+        {
+          "path": "results/attackers/m6_smoke/policies/ppo_cancel_seed0.zip",
+          "bytes": 173509
+        },
+        {
+          "path": "results/attackers/m6_smoke/policies/ppo_cancel_seed0_env0.monitor.csv",
+          "bytes": 1551,
+          "sha256": "d81506df3a0c5ce8eff2904ea5128ab3955352a3887f8b4694a36171807da73b"
+        },
+        {
+          "path": "results/attackers/m6_smoke/policies/ppo_cancel_seed0_env1.monitor.csv",
+          "bytes": 1544,
+          "sha256": "9be70cf91995f16d5e242587ffc3b1268ef999cb750bfb1872a6527dd69a711f"
+        },
+        {
+          "path": "results/attackers/m6_smoke/policies/ppo_cancel_seed1.zip",
+          "bytes": 173513
+        },
+        {
+          "path": "results/attackers/m6_smoke/policies/ppo_cancel_seed1_env0.monitor.csv",
+          "bytes": 1535,
+          "sha256": "1c98843b22d2a65798bb8fe9c50c3aaceb3dec21f0a4a8846fbd06ede24ab550"
+        },
+        {
+          "path": "results/attackers/m6_smoke/policies/ppo_cancel_seed1_env1.monitor.csv",
+          "bytes": 1543,
+          "sha256": "0e6f9938010c859eced2ccffc74a9a5163ad9cb4757a2c666e31852dd46a2015"
+        },
+        {
+          "path": "results/attackers/m6_smoke/policies/ppo_no_cancel_seed0.zip",
+          "bytes": 170220
+        },
+        {
+          "path": "results/attackers/m6_smoke/policies/ppo_no_cancel_seed0_env0.monitor.csv",
+          "bytes": 1474,
+          "sha256": "694ef6dc4d923bb38d9b1e37735aab5301a436fa589130585bafd0fd172a549b"
+        },
+        {
+          "path": "results/attackers/m6_smoke/policies/ppo_no_cancel_seed0_env1.monitor.csv",
+          "bytes": 1501,
+          "sha256": "dd45a22d31b13b40e9dc6057b6a4bda1f00a196f41bcc3cbebb524ec647fd863"
+        },
+        {
+          "path": "results/attackers/m6_smoke/policies/ppo_no_cancel_seed1.zip",
+          "bytes": 170220
+        },
+        {
+          "path": "results/attackers/m6_smoke/policies/ppo_no_cancel_seed1_env0.monitor.csv",
+          "bytes": 1496,
+          "sha256": "4784a6d5d2a50570d1f33ed510954282d80a94ead45d263e3546d293c4214dc5"
+        },
+        {
+          "path": "results/attackers/m6_smoke/policies/ppo_no_cancel_seed1_env1.monitor.csv",
+          "bytes": 1502,
+          "sha256": "b095f6c07acc7b1c0ff996b73e1db55488f90dcc71bffdb7e64224d2e06593a6"
+        },
+        {
+          "path": "results/attackers/m6_smoke/report.md",
+          "bytes": 3689,
+          "sha256": "b4876dd89a6a1587b77b0bd66944f219ee1d6951a51da512770c23e556d8683e"
+        },
+        {
+          "path": "results/attackers/m6_smoke/training.json",
+          "bytes": 863,
+          "sha256": "7edff97ffe3e7149b95abc076bad6e92ac4c4cc55d96a69d4beb5040f3d363d0"
+        }
+      ]
+    },
+    "attackers_sampled": {
+      "module": "run_attacker_experiment",
+      "config": "configs/attacker_sampled.yaml",
+      "description": "M2: H1 recheck of the same policies with sampled actions",
+      "command": [
+        "python.exe",
+        "-m",
+        "src.experiments.run_attacker_experiment",
+        "--config",
+        "results/reproducibility/smoke/configs/attackers_sampled.yaml",
+        "--stage",
+        "eval",
+        "--run-name",
+        "m6_smoke_sampled"
+      ],
+      "config_sha256": "95d5aabaf593e8f64ba7a518461a0abeda2f65b597c115d3353787ba55b6c095",
+      "derived_config": "results/reproducibility/smoke/configs/attackers_sampled.yaml",
+      "derived_config_sha256": "3453d6559cfb3047a3988b969db0958dc3ab9888f79719ed168b22c22a1584a5",
+      "status": "ok",
+      "returncode": 0,
+      "started": "2026-12-25T20:11:34",
+      "finished": "2026-12-25T20:12:34",
+      "minutes": 1.0,
+      "log": "results/reproducibility/smoke/logs/attackers_sampled.log",
+      "outputs": [
+        "results/attackers/m6_smoke_sampled"
+      ],
+      "files": [
+        {
+          "path": "results/attackers/m6_smoke_sampled/config_used.yaml",
+          "bytes": 4098,
+          "sha256": "c59eae30d6a420f1523de12125d8046febf698ee5b62d6aa2d3686b838db6f8a"
+        },
+        {
+          "path": "results/attackers/m6_smoke_sampled/detector_scores.csv",
+          "bytes": 3053,
+          "sha256": "c81ee14c577cffaf1c7c3ba32e979a9e666f0012c7b00e5b8f2c1922b32c4192"
+        },
+        {
+          "path": "results/attackers/m6_smoke_sampled/h1_episodes.csv",
+          "bytes": 2682,
+          "sha256": "ebf6ff1ec7ac0f103bfa96e95995c1e7ea0e7f91669eba11545f4d661148d0c3"
+        },
+        {
+          "path": "results/attackers/m6_smoke_sampled/h1_verdict.json",
+          "bytes": 2049,
+          "sha256": "d5630357d77cdbb56ab9c38077b327da9389a01468d7e4986f90b2b15ffefdd0"
+        },
+        {
+          "path": "results/attackers/m6_smoke_sampled/learning_curves.csv",
+          "bytes": 16733,
+          "sha256": "91645406179c5e0ee2d53a53b575e91411cce51b6e4ef3018bd46ff5872d42a6"
+        },
+        {
+          "path": "results/attackers/m6_smoke_sampled/learning_curves.png",
+          "bytes": 80478
+        },
+        {
+          "path": "results/attackers/m6_smoke_sampled/report.md",
+          "bytes": 3786,
+          "sha256": "324723fb1f5a2e3911402c957adb0c9d94518e421a7089b36acaa125fdba5ddd"
+        }
+      ]
+    },
+    "coevolution": {
+      "module": "run_coevolution",
+      "config": "configs/coevolution_v4.yaml",
+      "description": "M4 (v4 settings): 2 generations x 1 attacker, all controls, isolation audit, H2",
+      "command": [
+        "python.exe",
+        "-m",
+        "src.experiments.run_coevolution",
+        "--config",
+        "results/reproducibility/smoke/configs/coevolution.yaml",
+        "--quick",
+        "--workers",
+        "2",
+        "--run-name",
+        "m6_smoke"
+      ],
+      "config_sha256": "7a5b8b6c8be4dad83da9ed27c02e5e54044e95b9764afced9bb4a70d317aeb12",
+      "derived_config": "results/reproducibility/smoke/configs/coevolution.yaml",
+      "derived_config_sha256": "dcd891ee5f89de16c91adf6b3127ffa0d87fcddaca9a06ab80f42e5dbd54c367",
+      "status": "ok",
+      "returncode": 0,
+      "started": "2026-12-25T20:12:34",
+      "finished": "2026-12-25T20:15:19",
+      "minutes": 2.75,
+      "log": "results/reproducibility/smoke/logs/coevolution.log",
+      "outputs": [
+        "results/coevolution/m6_smoke"
+      ],
+      "files": [
+        {
+          "path": "results/coevolution/m6_smoke/archive.json",
+          "bytes": 1611,
+          "sha256": "40f8a524f547b0337b5d45523289802a598d29ef620c2a51be4ebebbb49755d0"
+        },
+        {
+          "path": "results/coevolution/m6_smoke/attacker_curves.csv",
+          "bytes": 529,
+          "sha256": "bfe9e70cd81654a85a4e4479e10e611a5a158279063c899bd93ac852c13d4860"
+        },
+        {
+          "path": "results/coevolution/m6_smoke/cache/coevo_train_g1_50100/episode.pkl",
+          "bytes": 5598625
+        },
+        {
+          "path": "results/coevolution/m6_smoke/cache/coevo_train_g1_50100/features.npz",
+          "bytes": 35442
+        },
+        {
+          "path": "results/coevolution/m6_smoke/cache/coevo_train_g1_50100/graphs.pt",
+          "bytes": 823509
+        },
+        {
+          "path": "results/coevolution/m6_smoke/cache/coevo_train_g1_50100/meta.json",
+          "bytes": 5716
+        },
+        {
+          "path": "results/coevolution/m6_smoke/cache/coevo_train_g1_50101/episode.pkl",
+          "bytes": 6214365
+        },
+        {
+          "path": "results/coevolution/m6_smoke/cache/coevo_train_g1_50101/features.npz",
+          "bytes": 35298
+        },
+        {
+          "path": "results/coevolution/m6_smoke/cache/coevo_train_g1_50101/graphs.pt",
+          "bytes": 822421
+        },
+        {
+          "path": "results/coevolution/m6_smoke/cache/coevo_train_g1_50101/meta.json",
+          "bytes": 5654
+        },
+        {
+          "path": "results/coevolution/m6_smoke/cache/coevo_train_g2_50200/episode.pkl",
+          "bytes": 6307083
+        },
+        {
+          "path": "results/coevolution/m6_smoke/cache/coevo_train_g2_50200/features.npz",
+          "bytes": 36279
+        },
+        {
+          "path": "results/coevolution/m6_smoke/cache/coevo_train_g2_50200/graphs.pt",
+          "bytes": 1362965
+        },
+        {
+          "path": "results/coevolution/m6_smoke/cache/coevo_train_g2_50200/meta.json",
+          "bytes": 5719
+        },
+        {
+          "path": "results/coevolution/m6_smoke/cache/coevo_train_g2_50201/episode.pkl",
+          "bytes": 6996892
+        },
+        {
+          "path": "results/coevolution/m6_smoke/cache/coevo_train_g2_50201/features.npz",
+          "bytes": 35670
+        },
+        {
+          "path": "results/coevolution/m6_smoke/cache/coevo_train_g2_50201/graphs.pt",
+          "bytes": 1205013
+        },
+        {
+          "path": "results/coevolution/m6_smoke/cache/coevo_train_g2_50201/meta.json",
+          "bytes": 5675
+        },
+        {
+          "path": "results/coevolution/m6_smoke/cache/coevo_val_g1_55100/episode.pkl",
+          "bytes": 7541424
+        },
+        {
+          "path": "results/coevolution/m6_smoke/cache/coevo_val_g1_55100/features.npz",
+          "bytes": 35917
+        },
+        {
+          "path": "results/coevolution/m6_smoke/cache/coevo_val_g1_55100/graphs.pt",
+          "bytes": 1103829
+        },
+        {
+          "path": "results/coevolution/m6_smoke/cache/coevo_val_g1_55100/meta.json",
+          "bytes": 5702
+        },
+        {
+          "path": "results/coevolution/m6_smoke/cache/coevo_val_g2_55200/episode.pkl",
+          "bytes": 5585382
+        },
+        {
+          "path": "results/coevolution/m6_smoke/cache/coevo_val_g2_55200/features.npz",
+          "bytes": 36006
+        },
+        {
+          "path": "results/coevolution/m6_smoke/cache/coevo_val_g2_55200/graphs.pt",
+          "bytes": 780565
+        },
+        {
+          "path": "results/coevolution/m6_smoke/cache/coevo_val_g2_55200/meta.json",
+          "bytes": 5671
+        },
+        {
+          "path": "results/coevolution/m6_smoke/cache/diag_benign_no_cancel_75000/episode.pkl",
+          "bytes": 6429076
+        },
+        {
+          "path": "results/coevolution/m6_smoke/cache/diag_benign_no_cancel_75000/features.npz",
+          "bytes": 35929
+        },
+        {
+          "path": "results/coevolution/m6_smoke/cache/diag_benign_no_cancel_75000/graphs.pt",
+          "bytes": 977493
+        },
+        {
+          "path": "results/coevolution/m6_smoke/cache/diag_benign_no_cancel_75000/meta.json",
+          "bytes": 6152
+        },
+        {
+          "path": "results/coevolution/m6_smoke/cache/diag_br_final_75000/episode.pkl",
+          "bytes": 6240698
+        },
+        {
+          "path": "results/coevolution/m6_smoke/cache/diag_br_final_75000/features.npz",
+          "bytes": 35915
+        },
+        {
+          "path": "results/coevolution/m6_smoke/cache/diag_br_final_75000/graphs.pt",
+          "bytes": 842581
+        },
+        {
+          "path": "results/coevolution/m6_smoke/cache/diag_br_final_75000/meta.json",
+          "bytes": 6208
+        },
+        {
+          "path": "results/coevolution/m6_smoke/cache/diag_g0_a0_75000/episode.pkl",
+          "bytes": 6338934
+        },
+        {
+          "path": "results/coevolution/m6_smoke/cache/diag_g0_a0_75000/features.npz",
+          "bytes": 35840
+        },
+        {
+          "path": "results/coevolution/m6_smoke/cache/diag_g0_a0_75000/graphs.pt",
+          "bytes": 864021
+        },
+        {
+          "path": "results/coevolution/m6_smoke/cache/diag_g0_a0_75000/meta.json",
+          "bytes": 6162
+        },
+        {
+          "path": "results/coevolution/m6_smoke/cache/diag_g1_a0_75000/episode.pkl",
+          "bytes": 6200384
+        },
+        {
+          "path": "results/coevolution/m6_smoke/cache/diag_g1_a0_75000/features.npz",
+          "bytes": 35791
+        },
+        {
+          "path": "results/coevolution/m6_smoke/cache/diag_g1_a0_75000/graphs.pt",
+          "bytes": 824917
+        },
+        {
+          "path": "results/coevolution/m6_smoke/cache/diag_g1_a0_75000/meta.json",
+          "bytes": 6171
+        },
+        {
+          "path": "results/coevolution/m6_smoke/cache/diag_g2_a0_75000/episode.pkl",
+          "bytes": 6310660
+        },
+        {
+          "path": "results/coevolution/m6_smoke/cache/diag_g2_a0_75000/features.npz",
+          "bytes": 35771
+        },
+        {
+          "path": "results/coevolution/m6_smoke/cache/diag_g2_a0_75000/graphs.pt",
+          "bytes": 910293
+        },
+        {
+          "path": "results/coevolution/m6_smoke/cache/diag_g2_a0_75000/meta.json",
+          "bytes": 6174
+        },
+        {
+          "path": "results/coevolution/m6_smoke/cache/diag_heldout_ppo_cancel_seed1_75000/episode.pkl",
+          "bytes": 6218894
+        },
+        {
+          "path": "results/coevolution/m6_smoke/cache/diag_heldout_ppo_cancel_seed1_75000/features.npz",
+          "bytes": 35837
+        },
+        {
+          "path": "results/coevolution/m6_smoke/cache/diag_heldout_ppo_cancel_seed1_75000/graphs.pt",
+          "bytes": 829909
+        },
+        {
+          "path": "results/coevolution/m6_smoke/cache/diag_heldout_ppo_cancel_seed1_75000/meta.json",
+          "bytes": 6268
+        },
+        {
+          "path": "results/coevolution/m6_smoke/cache/fixed_matched_train_g1_50100/episode.pkl",
+          "bytes": 5939699
+        },
+        {
+          "path": "results/coevolution/m6_smoke/cache/fixed_matched_train_g1_50100/features.npz",
+          "bytes": 35995
+        },
+        {
+          "path": "results/coevolution/m6_smoke/cache/fixed_matched_train_g1_50100/graphs.pt",
+          "bytes": 924181
+        },
+        {
+          "path": "results/coevolution/m6_smoke/cache/fixed_matched_train_g1_50100/meta.json",
+          "bytes": 5451
+        },
+        {
+          "path": "results/coevolution/m6_smoke/cache/fixed_matched_train_g1_50101/episode.pkl",
+          "bytes": 6557699
+        },
+        {
+          "path": "results/coevolution/m6_smoke/cache/fixed_matched_train_g1_50101/features.npz",
+          "bytes": 36253
+        },
+        {
+          "path": "results/coevolution/m6_smoke/cache/fixed_matched_train_g1_50101/graphs.pt",
+          "bytes": 925461
+        },
+        {
+          "path": "results/coevolution/m6_smoke/cache/fixed_matched_train_g1_50101/meta.json",
+          "bytes": 5410
+        },
+        {
+          "path": "results/coevolution/m6_smoke/cache/fixed_matched_train_g2_50200/episode.pkl",
+          "bytes": 6609399
+        },
+        {
+          "path": "results/coevolution/m6_smoke/cache/fixed_matched_train_g2_50200/features.npz",
+          "bytes": 36378
+        },
+        {
+          "path": "results/coevolution/m6_smoke/cache/fixed_matched_train_g2_50200/graphs.pt",
+          "bytes": 1013973
+        },
+        {
+          "path": "results/coevolution/m6_smoke/cache/fixed_matched_train_g2_50200/meta.json",
+          "bytes": 5383
+        },
+        {
+          "path": "results/coevolution/m6_smoke/cache/fixed_matched_train_g2_50201/episode.pkl",
+          "bytes": 7418004
+        },
+        {
+          "path": "results/coevolution/m6_smoke/cache/fixed_matched_train_g2_50201/features.npz",
+          "bytes": 35829
+        },
+        {
+          "path": "results/coevolution/m6_smoke/cache/fixed_matched_train_g2_50201/graphs.pt",
+          "bytes": 1331349
+        },
+        {
+          "path": "results/coevolution/m6_smoke/cache/fixed_matched_train_g2_50201/meta.json",
+          "bytes": 5341
+        },
+        {
+          "path": "results/coevolution/m6_smoke/cache/fixed_matched_val_g1_55100/episode.pkl",
+          "bytes": 6952984
+        },
+        {
+          "path": "results/coevolution/m6_smoke/cache/fixed_matched_val_g1_55100/features.npz",
+          "bytes": 36245
+        },
+        {
+          "path": "results/coevolution/m6_smoke/cache/fixed_matched_val_g1_55100/graphs.pt",
+          "bytes": 785045
+        },
+        {
+          "path": "results/coevolution/m6_smoke/cache/fixed_matched_val_g1_55100/meta.json",
+          "bytes": 5387
+        },
+        {
+          "path": "results/coevolution/m6_smoke/cache/fixed_matched_val_g2_55200/episode.pkl",
+          "bytes": 5944215
+        },
+        {
+          "path": "results/coevolution/m6_smoke/cache/fixed_matched_val_g2_55200/features.npz",
+          "bytes": 36165
+        },
+        {
+          "path": "results/coevolution/m6_smoke/cache/fixed_matched_val_g2_55200/graphs.pt",
+          "bytes": 767125
+        },
+        {
+          "path": "results/coevolution/m6_smoke/cache/fixed_matched_val_g2_55200/meta.json",
+          "bytes": 5348
+        },
+        {
+          "path": "results/coevolution/m6_smoke/cache/h2_benign_74000/episode.pkl",
+          "bytes": 6257247
+        },
+        {
+          "path": "results/coevolution/m6_smoke/cache/h2_benign_74000/features.npz",
+          "bytes": 35955
+        },
+        {
+          "path": "results/coevolution/m6_smoke/cache/h2_benign_74000/graphs.pt",
+          "bytes": 954197
+        },
+        {
+          "path": "results/coevolution/m6_smoke/cache/h2_benign_74000/meta.json",
+          "bytes": 5682
+        },
+        {
+          "path": "results/coevolution/m6_smoke/cache/h2_heldout_family_70000/episode.pkl",
+          "bytes": 7137728
+        },
+        {
+          "path": "results/coevolution/m6_smoke/cache/h2_heldout_family_70000/features.npz",
+          "bytes": 36388
+        },
+        {
+          "path": "results/coevolution/m6_smoke/cache/h2_heldout_family_70000/graphs.pt",
+          "bytes": 1037845
+        },
+        {
+          "path": "results/coevolution/m6_smoke/cache/h2_heldout_family_70000/meta.json",
+          "bytes": 5879
+        },
+        {
+          "path": "results/coevolution/m6_smoke/cache/h2_heldout_policy_72000/episode.pkl",
+          "bytes": 6703139
+        },
+        {
+          "path": "results/coevolution/m6_smoke/cache/h2_heldout_policy_72000/features.npz",
+          "bytes": 36274
+        },
+        {
+          "path": "results/coevolution/m6_smoke/cache/h2_heldout_policy_72000/graphs.pt",
+          "bytes": 746901
+        },
+        {
+          "path": "results/coevolution/m6_smoke/cache/h2_heldout_policy_72000/meta.json",
+          "bytes": 6081
+        },
+        {
+          "path": "results/coevolution/m6_smoke/cache/h2_heldout_policy_72001/episode.pkl",
+          "bytes": 5994277
+        },
+        {
+          "path": "results/coevolution/m6_smoke/cache/h2_heldout_policy_72001/features.npz",
+          "bytes": 35962
+        },
+        {
+          "path": "results/coevolution/m6_smoke/cache/h2_heldout_policy_72001/graphs.pt",
+          "bytes": 795157
+        },
+        {
+          "path": "results/coevolution/m6_smoke/cache/h2_heldout_policy_72001/meta.json",
+          "bytes": 6098
+        },
+        {
+          "path": "results/coevolution/m6_smoke/cache/h2_heldout_regime_71000/episode.pkl",
+          "bytes": 6489578
+        },
+        {
+          "path": "results/coevolution/m6_smoke/cache/h2_heldout_regime_71000/features.npz",
+          "bytes": 36070
+        },
+        {
+          "path": "results/coevolution/m6_smoke/cache/h2_heldout_regime_71000/graphs.pt",
+          "bytes": 989205
+        },
+        {
+          "path": "results/coevolution/m6_smoke/cache/h2_heldout_regime_71000/meta.json",
+          "bytes": 5704
+        },
+        {
+          "path": "results/coevolution/m6_smoke/cache/h2_in_distribution_73000/episode.pkl",
+          "bytes": 6502693
+        },
+        {
+          "path": "results/coevolution/m6_smoke/cache/h2_in_distribution_73000/features.npz",
+          "bytes": 36482
+        },
+        {
+          "path": "results/coevolution/m6_smoke/cache/h2_in_distribution_73000/graphs.pt",
+          "bytes": 1227541
+        },
+        {
+          "path": "results/coevolution/m6_smoke/cache/h2_in_distribution_73000/meta.json",
+          "bytes": 6149
+        },
+        {
+          "path": "results/coevolution/m6_smoke/cache/h2_in_distribution_73001/episode.pkl",
+          "bytes": 5363551
+        },
+        {
+          "path": "results/coevolution/m6_smoke/cache/h2_in_distribution_73001/features.npz",
+          "bytes": 35642
+        },
+        {
+          "path": "results/coevolution/m6_smoke/cache/h2_in_distribution_73001/graphs.pt",
+          "bytes": 729237
+        },
+        {
+          "path": "results/coevolution/m6_smoke/cache/h2_in_distribution_73001/meta.json",
+          "bytes": 6057
+        },
+        {
+          "path": "results/coevolution/m6_smoke/cache/no_archive_train_g1_50100/episode.pkl",
+          "bytes": 6013845
+        },
+        {
+          "path": "results/coevolution/m6_smoke/cache/no_archive_train_g1_50100/features.npz",
+          "bytes": 35827
+        },
+        {
+          "path": "results/coevolution/m6_smoke/cache/no_archive_train_g1_50100/graphs.pt",
+          "bytes": 932181
+        },
+        {
+          "path": "results/coevolution/m6_smoke/cache/no_archive_train_g1_50100/meta.json",
+          "bytes": 5734
+        },
+        {
+          "path": "results/coevolution/m6_smoke/cache/no_archive_train_g1_50101/episode.pkl",
+          "bytes": 6417427
+        },
+        {
+          "path": "results/coevolution/m6_smoke/cache/no_archive_train_g1_50101/features.npz",
+          "bytes": 35528
+        },
+        {
+          "path": "results/coevolution/m6_smoke/cache/no_archive_train_g1_50101/graphs.pt",
+          "bytes": 980309
+        },
+        {
+          "path": "results/coevolution/m6_smoke/cache/no_archive_train_g1_50101/meta.json",
+          "bytes": 5672
+        },
+        {
+          "path": "results/coevolution/m6_smoke/cache/no_archive_train_g2_50200/episode.pkl",
+          "bytes": 6307083
+        },
+        {
+          "path": "results/coevolution/m6_smoke/cache/no_archive_train_g2_50200/features.npz",
+          "bytes": 36279
+        },
+        {
+          "path": "results/coevolution/m6_smoke/cache/no_archive_train_g2_50200/graphs.pt",
+          "bytes": 1362965
+        },
+        {
+          "path": "results/coevolution/m6_smoke/cache/no_archive_train_g2_50200/meta.json",
+          "bytes": 5728
+        },
+        {
+          "path": "results/coevolution/m6_smoke/cache/no_archive_train_g2_50201/episode.pkl",
+          "bytes": 6996892
+        },
+        {
+          "path": "results/coevolution/m6_smoke/cache/no_archive_train_g2_50201/features.npz",
+          "bytes": 35670
+        },
+        {
+          "path": "results/coevolution/m6_smoke/cache/no_archive_train_g2_50201/graphs.pt",
+          "bytes": 1205013
+        },
+        {
+          "path": "results/coevolution/m6_smoke/cache/no_archive_train_g2_50201/meta.json",
+          "bytes": 5687
+        },
+        {
+          "path": "results/coevolution/m6_smoke/cache/no_archive_val_g1_55100/episode.pkl",
+          "bytes": 7685838
+        },
+        {
+          "path": "results/coevolution/m6_smoke/cache/no_archive_val_g1_55100/features.npz",
+          "bytes": 36098
+        },
+        {
+          "path": "results/coevolution/m6_smoke/cache/no_archive_val_g1_55100/graphs.pt",
+          "bytes": 1227861
+        },
+        {
+          "path": "results/coevolution/m6_smoke/cache/no_archive_val_g1_55100/meta.json",
+          "bytes": 5721
+        },
+        {
+          "path": "results/coevolution/m6_smoke/cache/no_archive_val_g2_55200/episode.pkl",
+          "bytes": 5828564
+        },
+        {
+          "path": "results/coevolution/m6_smoke/cache/no_archive_val_g2_55200/features.npz",
+          "bytes": 36026
+        },
+        {
+          "path": "results/coevolution/m6_smoke/cache/no_archive_val_g2_55200/graphs.pt",
+          "bytes": 909205
+        },
+        {
+          "path": "results/coevolution/m6_smoke/cache/no_archive_val_g2_55200/meta.json",
+          "bytes": 5695
+        },
+        {
+          "path": "results/coevolution/m6_smoke/coevolution.json",
+          "bytes": 6610,
+          "sha256": "b23769070eeb21af1cb9eb42484c10b440f70935c3b533282bc7d2ac4a9dcdd5"
+        },
+        {
+          "path": "results/coevolution/m6_smoke/coevolution_dynamics.png",
+          "bytes": 76907
+        },
+        {
+          "path": "results/coevolution/m6_smoke/config_used.yaml",
+          "bytes": 6372,
+          "sha256": "f3c8c94831af0527d15696e83bbe3bb1c844334d8202b4b876d5823dd7db99d4"
+        },
+        {
+          "path": "results/coevolution/m6_smoke/crossplay.csv",
+          "bytes": 771,
+          "sha256": "e67c3197b219883671ba3d112e56ef30166c40173a00db9620ad8ae3a179a174"
+        },
+        {
+          "path": "results/coevolution/m6_smoke/crossplay.png",
+          "bytes": 63903
+        },
+        {
+          "path": "results/coevolution/m6_smoke/defenders/coevo_g1.pt",
+          "bytes": 822781
+        },
+        {
+          "path": "results/coevolution/m6_smoke/defenders/coevo_g2.pt",
+          "bytes": 822781
+        },
+        {
+          "path": "results/coevolution/m6_smoke/defenders/fixed_matched_g1.pt",
+          "bytes": 823517
+        },
+        {
+          "path": "results/coevolution/m6_smoke/defenders/fixed_matched_g2.pt",
+          "bytes": 823517
+        },
+        {
+          "path": "results/coevolution/m6_smoke/defenders/gbm_coevo.pkl",
+          "bytes": 178314
+        },
+        {
+          "path": "results/coevolution/m6_smoke/defenders/no_archive_g1.pt",
+          "bytes": 823241
+        },
+        {
+          "path": "results/coevolution/m6_smoke/defenders/no_archive_g2.pt",
+          "bytes": 823241
+        },
+        {
+          "path": "results/coevolution/m6_smoke/defenders.json",
+          "bytes": 4912,
+          "sha256": "a6203932a56179eb3d16377eedad5cc1ef3245891c6bc634d058c783004b29e0"
+        },
+        {
+          "path": "results/coevolution/m6_smoke/h2_alert_rate_by_type.csv",
+          "bytes": 26554,
+          "sha256": "8e2e1489c6c1c2c810f6d5a7371ca92f8d314ded5b47f13b29209504600ca69e"
+        },
+        {
+          "path": "results/coevolution/m6_smoke/h2_auprc.png",
+          "bytes": 92434
+        },
+        {
+          "path": "results/coevolution/m6_smoke/h2_metrics.csv",
+          "bytes": 8941,
+          "sha256": "1a5bdffded20ee4368f0fd0951f13c537093900ea753e26493cfeed60d9cb3b4"
+        },
+        {
+          "path": "results/coevolution/m6_smoke/h2_paired_differences.csv",
+          "bytes": 2899,
+          "sha256": "232d18e7d244ad1dd890483280471b1fec758ef51b462988628d7e06ca469467"
+        },
+        {
+          "path": "results/coevolution/m6_smoke/h2_scores_final.csv",
+          "bytes": 510634,
+          "sha256": "13445485ea03d5d007cfbe9d9885a6190bb03c791f857ff95fa2ea2e9e5a3d69"
+        },
+        {
+          "path": "results/coevolution/m6_smoke/h2_verdict.json",
+          "bytes": 5326,
+          "sha256": "3154734426d285210238f6058e7e5e4ea276aabc8096e4abed8dd90826d58e81"
+        },
+        {
+          "path": "results/coevolution/m6_smoke/heldout_by_generation.csv",
+          "bytes": 604,
+          "sha256": "01cb809bafe54e586addb8c1ac6bf37d9fec016165d0e031e167a6cf11715a0f"
+        },
+        {
+          "path": "results/coevolution/m6_smoke/heldout_by_generation.png",
+          "bytes": 41316
+        },
+        {
+          "path": "results/coevolution/m6_smoke/heldout_policies/br_final_seed900.zip",
+          "bytes": 168656
+        },
+        {
+          "path": "results/coevolution/m6_smoke/heldout_policies/br_final_seed900_env0.monitor.csv",
+          "bytes": 117,
+          "sha256": "10ccb3b2f6d92e92026c8a2529d96a0923315bb171ac8b928185da649712a5b1"
+        },
+        {
+          "path": "results/coevolution/m6_smoke/heldout_policies/br_final_seed900_env1.monitor.csv",
+          "bytes": 118,
+          "sha256": "e8c9d64f56a862865718badc01bfba81ebeecf9e23ed3551b1a73a4d648c074c"
+        },
+        {
+          "path": "results/coevolution/m6_smoke/isolation_audit.json",
+          "bytes": 1995,
+          "sha256": "9442dd6fc5c5e7f9260890c9e6be30aa5f785689ef7762b0dde96f7ef30deb35"
+        },
+        {
+          "path": "results/coevolution/m6_smoke/policies/gen1_a0_seed1010.zip",
+          "bytes": 168952
+        },
+        {
+          "path": "results/coevolution/m6_smoke/policies/gen1_a0_seed1010_env0.monitor.csv",
+          "bytes": 204,
+          "sha256": "c666c098e8051544afc5196a6658a8f63eb06aad401fd8be88a30febfc19fe28"
+        },
+        {
+          "path": "results/coevolution/m6_smoke/policies/gen1_a0_seed1010_env1.monitor.csv",
+          "bytes": 203,
+          "sha256": "a3acdb873aafb44bdbee94006459e43b5992b8cbc3b5d45721e4dc6fc7265ed8"
+        },
+        {
+          "path": "results/coevolution/m6_smoke/policies/gen2_a0_seed1020.zip",
+          "bytes": 168956
+        },
+        {
+          "path": "results/coevolution/m6_smoke/policies/gen2_a0_seed1020_env0.monitor.csv",
+          "bytes": 202,
+          "sha256": "39c3a6b2150c6a1bb1d92a6bf42d465d6f75fd182a560c28cb794e20d27d3fb4"
+        },
+        {
+          "path": "results/coevolution/m6_smoke/policies/gen2_a0_seed1020_env1.monitor.csv",
+          "bytes": 202,
+          "sha256": "1d2ebef598d1198ed25a981bcbb0adefd7d7455b472261ba0ad2284db35f8480"
+        },
+        {
+          "path": "results/coevolution/m6_smoke/report.md",
+          "bytes": 17962,
+          "sha256": "1d2f66184cfe1026af038fb63ad848df36b622e3daafd677f3bf7e59a2e7d302"
+        },
+        {
+          "path": "results/coevolution/m6_smoke/strategy_diagnostics.csv",
+          "bytes": 1835,
+          "sha256": "7b36c5aba4186e76e3908b8e70edfc3adebd6a1d262178946a93c12a2c55eef3"
+        }
+      ]
+    },
+    "wind_tunnel": {
+      "module": "wind_tunnel",
+      "config": "configs/wind_tunnel.yaml",
+      "description": "M5: a few rule settings with paired seeds",
+      "command": [
+        "python.exe",
+        "-m",
+        "src.experiments.wind_tunnel",
+        "--config",
+        "results/reproducibility/smoke/configs/wind_tunnel.yaml",
+        "--quick",
+        "--workers",
+        "2",
+        "--run-name",
+        "m6_smoke"
+      ],
+      "config_sha256": "3747f66c8c6d15828471a872ea02aa5f50a8479afcfce1ea2b929245a1b03e32",
+      "derived_config": "results/reproducibility/smoke/configs/wind_tunnel.yaml",
+      "derived_config_sha256": "cdcb30014736e0b9d83759c941a93688310a8035629cdb4a7a6651b0858a4829",
+      "status": "ok",
+      "returncode": 0,
+      "started": "2026-12-25T20:15:19",
+      "finished": "2026-12-25T20:17:34",
+      "minutes": 2.25,
+      "log": "results/reproducibility/smoke/logs/wind_tunnel.log",
+      "outputs": [
+        "results/wind_tunnel/m6_smoke"
+      ],
+      "files": [
+        {
+          "path": "results/wind_tunnel/m6_smoke/attack_effects.csv",
+          "bytes": 3827,
+          "sha256": "0b0caa40428c6a5b1f063f1e476cc5d171df4152658442bbd2adbe2384aeeb76"
+        },
+        {
+          "path": "results/wind_tunnel/m6_smoke/attack_gain.png",
+          "bytes": 35892
+        },
+        {
+          "path": "results/wind_tunnel/m6_smoke/attack_runs.csv",
+          "bytes": 5446,
+          "sha256": "f1c7e973fc61568af853a397f923fc80907877f462e3b18a28d5aded152441ec"
+        },
+        {
+          "path": "results/wind_tunnel/m6_smoke/attacker_summary.csv",
+          "bytes": 4041,
+          "sha256": "cacc1c2297189321f7ec45f5fb9b2f64b884cb7f346ac2ac156ba9e3abf12549"
+        },
+        {
+          "path": "results/wind_tunnel/m6_smoke/config_used.yaml",
+          "bytes": 3314,
+          "sha256": "eda2d5527c0c30df8e62e3c36d6d137a44fb4d6d38582510f8d85d9af759b735"
+        },
+        {
+          "path": "results/wind_tunnel/m6_smoke/market_quality.png",
+          "bytes": 68577
+        },
+        {
+          "path": "results/wind_tunnel/m6_smoke/policies/baseline_seed5000.zip",
+          "bytes": 168653
+        },
+        {
+          "path": "results/wind_tunnel/m6_smoke/policies/baseline_seed5000_env0.monitor.csv",
+          "bytes": 89,
+          "sha256": "cd26e6bc57047612083dbcfd037a87e08e7a561ff5d004bc0dd1a7d4e279ec28"
+        },
+        {
+          "path": "results/wind_tunnel/m6_smoke/policies/baseline_seed5000_env1.monitor.csv",
+          "bytes": 88,
+          "sha256": "7eda0f8c0830dd866d8a79a813828e5e59fcce02c8835d0a5f017569581fcc17"
+        },
+        {
+          "path": "results/wind_tunnel/m6_smoke/ppo_runs.csv",
+          "bytes": 698,
+          "sha256": "274fb822e547c595934ef551a1f4627f253d8f6bbaba506cff7d7240b183cf32"
+        },
+        {
+          "path": "results/wind_tunnel/m6_smoke/ppo_summary.csv",
+          "bytes": 621,
+          "sha256": "61e90b6c9d13a089cec93ba616783723b1994f202fa8492a943938f71185cb79"
+        },
+        {
+          "path": "results/wind_tunnel/m6_smoke/quality_runs.csv",
+          "bytes": 3825,
+          "sha256": "7e13892abeb5e7bcc9df2debfb3b9b0278e63ea22c3fa107d847e53bc285d37e"
+        },
+        {
+          "path": "results/wind_tunnel/m6_smoke/quality_summary.csv",
+          "bytes": 3540,
+          "sha256": "1afae98d50add78026aecbfeceb4812b72c4f5cfa65c14708eaaec9f3a7f3ea9"
+        },
+        {
+          "path": "results/wind_tunnel/m6_smoke/report.md",
+          "bytes": 5347,
+          "sha256": "6e4f496ad76088f06ae2e81dcc44f951ff9bdb921c670f996a2c4ea7631f942c"
+        },
+        {
+          "path": "results/wind_tunnel/m6_smoke/tradeoff.png",
+          "bytes": 54115
+        }
+      ]
+    },
+    "ablations": {
+      "module": "ablations",
+      "config": "configs/ablations.yaml",
+      "description": "M5: ablation matrix, 1 seed, 1 epoch",
+      "command": [
+        "python.exe",
+        "-m",
+        "src.experiments.ablations",
+        "--config",
+        "results/reproducibility/smoke/configs/ablations.yaml",
+        "--quick",
+        "--workers",
+        "1",
+        "--run-name",
+        "m6_smoke"
+      ],
+      "config_sha256": "6315ed3a7af2b643932b5c1a88a2320281ddf27608b0504973a499e4435ac9f0",
+      "derived_config": "results/reproducibility/smoke/configs/ablations.yaml",
+      "derived_config_sha256": "4f9eb9c0afce9197ce84a8add990fa1957d20164174258ac756fc8c6ba2bc3de",
+      "status": "ok",
+      "returncode": 0,
+      "started": "2026-12-25T20:17:34",
+      "finished": "2026-12-25T20:18:16",
+      "minutes": 0.69,
+      "log": "results/reproducibility/smoke/logs/ablations.log",
+      "outputs": [
+        "results/ablations/m6_smoke"
+      ],
+      "files": [
+        {
+          "path": "results/ablations/m6_smoke/ablation_auprc.png",
+          "bytes": 59310
+        },
+        {
+          "path": "results/ablations/m6_smoke/cache/latest_train_g2_50200/episode.pkl",
+          "bytes": 10054702
+        },
+        {
+          "path": "results/ablations/m6_smoke/cache/latest_train_g2_50200/features.npz",
+          "bytes": 179552
+        },
+        {
+          "path": "results/ablations/m6_smoke/cache/latest_train_g2_50200/graphs.pt",
+          "bytes": 3959285
+        },
+        {
+          "path": "results/ablations/m6_smoke/cache/latest_train_g2_50200/meta.json",
+          "bytes": 5783
+        },
+        {
+          "path": "results/ablations/m6_smoke/cache/latest_train_g2_50201/episode.pkl",
+          "bytes": 11848264
+        },
+        {
+          "path": "results/ablations/m6_smoke/cache/latest_train_g2_50201/features.npz",
+          "bytes": 177490
+        },
+        {
+          "path": "results/ablations/m6_smoke/cache/latest_train_g2_50201/graphs.pt",
+          "bytes": 4975541
+        },
+        {
+          "path": "results/ablations/m6_smoke/cache/latest_train_g2_50201/meta.json",
+          "bytes": 5740
+        },
+        {
+          "path": "results/ablations/m6_smoke/cache/latest_val_g1_55100/episode.pkl",
+          "bytes": 13961095
+        },
+        {
+          "path": "results/ablations/m6_smoke/cache/latest_val_g1_55100/features.npz",
+          "bytes": 180991
+        },
+        {
+          "path": "results/ablations/m6_smoke/cache/latest_val_g1_55100/graphs.pt",
+          "bytes": 6176693
+        },
+        {
+          "path": "results/ablations/m6_smoke/cache/latest_val_g1_55100/meta.json",
+          "bytes": 5780
+        },
+        {
+          "path": "results/ablations/m6_smoke/cache/latest_val_g2_55200/episode.pkl",
+          "bytes": 10253074
+        },
+        {
+          "path": "results/ablations/m6_smoke/cache/latest_val_g2_55200/features.npz",
+          "bytes": 180853
+        },
+        {
+          "path": "results/ablations/m6_smoke/cache/latest_val_g2_55200/graphs.pt",
+          "bytes": 4318069
+        },
+        {
+          "path": "results/ablations/m6_smoke/cache/latest_val_g2_55200/meta.json",
+          "bytes": 5747
+        },
+        {
+          "path": "results/ablations/m6_smoke/config_used.yaml",
+          "bytes": 1087,
+          "sha256": "242e7a89552dbf3c083badbf43f18552cfa69be1ab341b87a95843d14494fbf9"
+        },
+        {
+          "path": "results/ablations/m6_smoke/models/full_s0.json",
+          "bytes": 549,
+          "sha256": "68d89afec48c1b68b53507f5b1bf80b42b14b55302a93f5160818b1a6c298ca8"
+        },
+        {
+          "path": "results/ablations/m6_smoke/models/full_s0.pt",
+          "bytes": 822113
+        },
+        {
+          "path": "results/ablations/m6_smoke/models/homogeneous_s0.json",
+          "bytes": 559,
+          "sha256": "f3ca92613366c02b04132920df539d4084efce2dec276842f12d31c5eeddd571"
+        },
+        {
+          "path": "results/ablations/m6_smoke/models/homogeneous_s0.pt",
+          "bytes": 195421
+        },
+        {
+          "path": "results/ablations/m6_smoke/models/homogeneous_wide_s0.json",
+          "bytes": 565,
+          "sha256": "10132514d7d455ee69e080da1c098e6c97fef67e648821758ad2f0e0e2cf6105"
+        },
+        {
+          "path": "results/ablations/m6_smoke/models/homogeneous_wide_s0.pt",
+          "bytes": 790175
+        },
+        {
+          "path": "results/ablations/m6_smoke/models/no_archive_s0.json",
+          "bytes": 557,
+          "sha256": "bfa08fa93d341905bdd15797d6c530327a5afb2d154c5c5122966c0155c64b00"
+        },
+        {
+          "path": "results/ablations/m6_smoke/models/no_archive_s0.pt",
+          "bytes": 823241
+        },
+        {
+          "path": "results/ablations/m6_smoke/models/no_modifies_s0.json",
+          "bytes": 561,
+          "sha256": "acb1589a8b39f0550f878afe2f6ae22f14fc4025f7e5b4147c4948269c406ec2"
+        },
+        {
+          "path": "results/ablations/m6_smoke/models/no_modifies_s0.pt",
+          "bytes": 823333
+        },
+        {
+          "path": "results/ablations/m6_smoke/models/no_temporal_s0.json",
+          "bytes": 561,
+          "sha256": "e0694c2f2e751740d87df6c3db6e5bd451171d542d20f980c8cd01ef890e724b"
+        },
+        {
+          "path": "results/ablations/m6_smoke/models/no_temporal_s0.pt",
+          "bytes": 722261
+        },
+        {
+          "path": "results/ablations/m6_smoke/per_seed.csv",
+          "bytes": 2919,
+          "sha256": "be49f37d8c2abfa60c35d47f8b749f7420c05b85a1dddbf44d171bf7de679f35"
+        },
+        {
+          "path": "results/ablations/m6_smoke/recall_by_type.csv",
+          "bytes": 161,
+          "sha256": "122cd5efe4451c2bff5a120f00c4238fb9f77b712cb447dee64dfce97758a76e"
+        },
+        {
+          "path": "results/ablations/m6_smoke/report.md",
+          "bytes": 4832,
+          "sha256": "fa530a46c890c148369364ad4fa6525aff092a7ac27560ea01af38a4d0529f24"
+        },
+        {
+          "path": "results/ablations/m6_smoke/scores.csv",
+          "bytes": 70430,
+          "sha256": "0c3f5ac012ad100df3d4bdd7fdfb9ba908989f71997969389d374038c3eec92f"
+        },
+        {
+          "path": "results/ablations/m6_smoke/shortcut_check.csv",
+          "bytes": 399,
+          "sha256": "e9a09da4a4d3f3fd1eb1ea790909f66d55a9abbeb19354c5b4e825c503272e5c"
+        },
+        {
+          "path": "results/ablations/m6_smoke/summary.csv",
+          "bytes": 2525,
+          "sha256": "868c1c5dd88448404d9070c1fd0b97622ea00bd5d2e379958504f7c24622ef63"
+        }
+      ]
+    },
+    "explanations": {
+      "module": "explain_alerts",
+      "config": "configs/explainability.yaml",
+      "description": "M5: integrated-gradient explanations of the alerts in 4 episodes",
+      "command": [
+        "python.exe",
+        "-m",
+        "src.experiments.explain_alerts",
+        "--config",
+        "results/reproducibility/smoke/configs/explanations.yaml",
+        "--quick",
+        "--workers",
+        "1",
+        "--run-name",
+        "m6_smoke"
+      ],
+      "config_sha256": "94c6e118fa7f55ae220dc2ed7cca988829ca43e93ecee9d4fedaccf5f45f085a",
+      "derived_config": "results/reproducibility/smoke/configs/explanations.yaml",
+      "derived_config_sha256": "d6cfd3e45fad907faa3c0dba7142f7b2b94bc3fe29d19c36e6d6f433424c6d50",
+      "status": "ok",
+      "returncode": 0,
+      "started": "2026-12-25T20:18:16",
+      "finished": "2026-12-25T20:18:54",
+      "minutes": 0.63,
+      "log": "results/reproducibility/smoke/logs/explanations.log",
+      "outputs": [
+        "results/explainability/m6_smoke"
+      ],
+      "files": [
+        {
+          "path": "results/explainability/m6_smoke/accounts.csv",
+          "bytes": 97450,
+          "sha256": "1470b834f8a84afcada5bfc6c7d3534152b6935e6d7c603d069b9ccc38433fd5"
+        },
+        {
+          "path": "results/explainability/m6_smoke/alert_execution_algo_flagged_1.png",
+          "bytes": 109964
+        },
+        {
+          "path": "results/explainability/m6_smoke/alert_imbalance_flagged_1.png",
+          "bytes": 107334
+        },
+        {
+          "path": "results/explainability/m6_smoke/alert_large_passive_flagged_1.png",
+          "bytes": 100999
+        },
+        {
+          "path": "results/explainability/m6_smoke/alert_layering_flagged_1.png",
+          "bytes": 111464
+        },
+        {
+          "path": "results/explainability/m6_smoke/alert_market_maker_flagged_1.png",
+          "bytes": 113057
+        },
+        {
+          "path": "results/explainability/m6_smoke/alert_momentum_flagged_1.png",
+          "bytes": 91795
+        },
+        {
+          "path": "results/explainability/m6_smoke/alert_momentum_ignition_flagged_1.png",
+          "bytes": 114238
+        },
+        {
+          "path": "results/explainability/m6_smoke/alert_noise_flagged_1.png",
+          "bytes": 107701
+        },
+        {
+          "path": "results/explainability/m6_smoke/alert_periodic_trader_flagged_1.png",
+          "bytes": 102572
+        },
+        {
+          "path": "results/explainability/m6_smoke/alert_ppo_flagged_1.png",
+          "bytes": 114205
+        },
+        {
+          "path": "results/explainability/m6_smoke/alert_spoofer_flagged_1.png",
+          "bytes": 109835
+        },
+        {
+          "path": "results/explainability/m6_smoke/alert_value_flagged_1.png",
+          "bytes": 103680
+        },
+        {
+          "path": "results/explainability/m6_smoke/alert_wash_trader_flagged_1.png",
+          "bytes": 110418
+        },
+        {
+          "path": "results/explainability/m6_smoke/alerts.json",
+          "bytes": 530954,
+          "sha256": "720f0dc8d8622563cf78dfefae9012d937b5a593b358df6d04491970d62469a8"
+        },
+        {
+          "path": "results/explainability/m6_smoke/checks.csv",
+          "bytes": 3685,
+          "sha256": "06201cb5c3ec772a62f49825114f894a18a8fa49cc83a3b41fb26a507c356b5f"
+        },
+        {
+          "path": "results/explainability/m6_smoke/config_used.yaml",
+          "bytes": 566,
+          "sha256": "4372bcdea83cdbe4e8fd04f642c26d9dcf0abfabb74ae6017d3f99a77ff5df20"
+        },
+        {
+          "path": "results/explainability/m6_smoke/features.csv",
+          "bytes": 29940,
+          "sha256": "c179411816749d83c2f49027131456874501078d79662904784723bf9e6cd5e0"
+        },
+        {
+          "path": "results/explainability/m6_smoke/relations.csv",
+          "bytes": 1608,
+          "sha256": "22d25e5ac07ec5dd3969f3ae7ea6dd7980fdea12fbe5b9cc017cc650eba72e24"
+        },
+        {
+          "path": "results/explainability/m6_smoke/report.md",
+          "bytes": 26958,
+          "sha256": "56bebf7264223c86d52d14fda412a1720589617abda89f72451f49db16c2d210"
+        }
+      ]
+    }
+  },
+  "updated": "2026-12-25T20:06:36",
+  "complete": true
+}

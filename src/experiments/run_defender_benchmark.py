@@ -31,7 +31,9 @@ def main(argv: list[str] | None = None) -> int:
 
     sim, bench = load_benchmark_config(load_yaml(args.config))
     if args.quick:
-        splits = [SplitConfig(s.name, s.seed_start, n, s.attacker_types)
+        scale = 1_200.0 / bench.episode.duration_s  # attacker start windows shrink with the shorter episodes
+        splits = [SplitConfig(s.name, s.seed_start, n, s.attacker_types,
+                              {k: (v * scale if k.startswith("attacker_start") else v) for k, v in s.episode.items()})
                   for s, n in zip(bench.splits, (4, 2, 2, 2))]
         bench = dataclasses.replace(
             bench, splits=splits, run_name="quick", n_boot=200,

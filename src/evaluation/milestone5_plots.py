@@ -71,31 +71,56 @@ def plot_quality(table: pd.DataFrame, levers: dict[str, str], path: Path) -> Pat
             ax.set_title(title)
             ax.set_yticks(y, names)
             ax.set_xlim(0, 1.1 * t[col].max())
+            ax.xaxis.set_major_locator(MaxNLocator(5))
         fig.legend(handles=_lever_handles(levers), loc="lower center", ncol=5)
         fig.tight_layout(rect=(0, 0.05, 1, 1))
         return _save(fig, path)
 
 
+def _place_numbers(ax: plt.Axes, points: list[tuple[float, float]]) -> None:
+    """Number the points 1, 2, ...; points that coincide share one label, and each label takes the freest spot."""
+    ax.autoscale_view()
+    px = ax.transData.transform(np.asarray(points, dtype=float))
+    scale = 72 / ax.figure.dpi  # pixels to points
+    groups: list[list[int]] = []
+    for i in range(len(px)):
+        match = next((g for g in groups if np.hypot(*(px[g[0]] - px[i])) * scale < 2), None)
+        groups.append([i]) if match is None else match.append(i)
+    taken = [px[g[0]] * scale for g in groups]
+    for g in groups:
+        text, here = ", ".join(str(i + 1) for i in g), px[g[0]] * scale
+        half = 2.6 * len(text)
+        spots = [np.array([np.cos(a) * (9 + half), np.sin(a) * 12]) for a in np.arange(0, 2 * np.pi, np.pi / 6)]
+
+        def room(d: np.ndarray) -> float:
+            gaps = np.abs(np.asarray([t for t in taken if t is not taken[groups.index(g)]]) - (here + d))
+            return float(np.min(np.maximum(gaps[:, 0] - half, gaps[:, 1])))
+
+        best = max(spots, key=lambda d: min(room(d), 14))
+        taken.append(here + best)
+        ax.annotate(text, points[g[0]], textcoords="offset points", xytext=best, ha="center", va="center",
+                    fontsize=8, color=TEXT)
+
+
 def plot_tradeoff(attack: pd.DataFrame, quality: pd.DataFrame, levers: dict[str, str], path: Path) -> Path:
-    """Adapted spoofer's net gain against the cost of immediacy. Lower left is better for the venue."""
-    a = attack[attack["attacker"] == "spoofer_adapted"].set_index("setting")
+    """Net gain of the better spoofer (fixed or adapted) against the cost of immediacy. Lower left is better."""
+    gain = attack[attack["attacker"].isin(["spoofer", "spoofer_adapted"])].groupby("setting")["net_gain_dollars"].max()
     q = quality.set_index("setting")
     with plt.rc_context(STYLE):
         fig, ax = plt.subplots(figsize=(7.6, 5.0))
-        numbers = []
+        numbers, points = [], []
         for i, (n, lever) in enumerate(levers.items(), start=1):
             _, color, marker = LEVERS[lever]
-            x, y = q.loc[n, "cost_500_cents"], a.loc[n, "net_gain_dollars"]
-            ax.plot(x, y, marker, color=color, ms=8, mec="white", mew=1)
-            # Settings that share a market quality sit on one vertical line: alternate the label side.
-            ax.annotate(str(i), (x, y), textcoords="offset points", xytext=(6, -3) if i % 2 else (-6, -3),
-                        ha="left" if i % 2 else "right", fontsize=8, color=TEXT)
+            points.append((q.loc[n, "cost_500_cents"], gain[n]))
+            ax.plot(*points[-1], marker, color=color, ms=8, mec="white", mew=1)
             numbers.append(f"{i} {n}" + ("" if q.loc[n, "calibrated"] else " (facts fail)"))
         ax.axhline(0, color=TEXT_2, lw=1)
         ax.set_xlabel("Cost of a 500-share market order without attackers (cents/share)")
-        ax.set_ylabel("Adapted spoofer's net gain ($ per session)")
+        ax.set_ylabel("Better spoofer's net gain ($ per session)")
         ax.set_title("Manipulation gain against the cost of trading")
         ax.legend(handles=_lever_handles(levers), loc="upper center", bbox_to_anchor=(0.5, -0.12), ncol=5)
+        ax.margins(0.08)
+        _place_numbers(ax, points)
         ax.text(1.02, 1.0, "\n".join(numbers), transform=ax.transAxes, va="top", fontsize=8, color=TEXT)
         return _save(fig, path)
 
@@ -161,6 +186,12 @@ def plot_alert(alert: dict, path: Path) -> Path:
         ax.set_xlabel("Time (s)")
         ax.set_ylabel("Price (cents)")
         ax.ticklabel_format(axis="y", useOffset=False)
+        prices = [o["price"] for o in alert["episode_orders"] + alert["episode_fills"]]
+        if prices:
+            ax.set_ylim(min(prices) - 1.5, max(prices) + 1.5)
+        else:
+            ax.text(0.5, 0.5, "No own orders or fills in this window", transform=ax.transAxes, ha="center",
+                    va="center", color=TEXT_2)
         ax.yaxis.set_major_locator(MaxNLocator(integer=True))
         if labelled:
             ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.2), ncol=2)

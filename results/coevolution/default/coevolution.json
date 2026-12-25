@@ -1,0 +1,400 @@
+{
+  "defenders": {
+    "coevo": [
+      {
+        "generation": 0,
+        "path": "results\\defender\\default\\gnn.pt",
+        "threshold": 0.010490684770047665,
+        "history": [],
+        "val_auprc": null
+      },
+      {
+        "path": "results\\coevolution\\default\\defenders\\coevo_g1.pt",
+        "threshold": 0.0008409009897150099,
+        "history": [
+          {
+            "epoch": -1,
+            "train_loss": null,
+            "val_auprc": 0.9453147364331578,
+            "val_loss": 0.4470724375074496
+          },
+          {
+            "epoch": 0,
+            "train_loss": 0.09842239179306489,
+            "val_auprc": 0.7974652350834415,
+            "val_loss": 0.23561169558039788
+          },
+          {
+            "epoch": 1,
+            "train_loss": 0.0014070080487726955,
+            "val_auprc": 0.7953751206653685,
+            "val_loss": 0.21338606493615467
+          }
+        ],
+        "val_auprc": 0.9453147364331578,
+        "train_episodes": 24,
+        "val_episodes": 15,
+        "generation": 1,
+        "seconds": 72.79178129998036
+      },
+      {
+        "path": "results\\coevolution\\default\\defenders\\coevo_g2.pt",
+        "threshold": 0.0008409009897150099,
+        "history": [
+          {
+            "epoch": -1,
+            "train_loss": null,
+            "val_auprc": 0.9563282325610232,
+            "val_loss": 0.6076527706471906
+          },
+          {
+            "epoch": 0,
+            "train_loss": 0.11143740363377219,
+            "val_auprc": 0.9025470030846703,
+            "val_loss": 0.12307593296928745
+          },
+          {
+            "epoch": 1,
+            "train_loss": 0.006508341047265276,
+            "val_auprc": 0.8851924409995389,
+            "val_loss": 0.08022345358040184
+          }
+        ],
+        "val_auprc": 0.9563282325610232,
+        "train_episodes": 32,
+        "val_episodes": 18,
+        "generation": 2,
+        "seconds": 190.2586628999561
+      },
+      {
+        "path": "results\\coevolution\\default\\defenders\\coevo_g3.pt",
+        "threshold": 0.0001165435605798848,
+        "history": [
+          {
+            "epoch": -1,
+            "train_loss": null,
+            "val_auprc": 0.93292305310899,
+            "val_loss": 0.841294947552212
+          },
+          {
+            "epoch": 0,
+            "train_loss": 0.077634295972166,
+            "val_auprc": 0.9100229295023023,
+            "val_loss": 0.11313575780617871
+          },
+          {
+            "epoch": 1,
+            "train_loss": 0.010943350656452822,
+            "val_auprc": 0.8899322998570727,
+            "val_loss": 0.1323245216571238
+          }
+        ],
+        "val_auprc": 0.93292305310899,
+        "train_episodes": 40,
+        "val_episodes": 21,
+        "generation": 3,
+        "seconds": 97.04318700009026
+      }
+    ],
+    "no_archive": [
+      {
+        "generation": 0,
+        "path": "results\\defender\\default\\gnn.pt",
+        "threshold": 0.010490684770047665,
+        "history": [],
+        "val_auprc": null
+      },
+      {
+        "path": "results\\coevolution\\default\\defenders\\no_archive_g1.pt",
+        "threshold": 0.00016993704775813967,
+        "history": [
+          {
+            "epoch": -1,
+            "train_loss": null,
+            "val_auprc": 0.9349488778765094,
+            "val_loss": 0.5856008242592604
+          },
+          {
+            "epoch": 0,
+            "train_loss": 0.014926910431919774,
+            "val_auprc": 0.7959923520425818,
+            "val_loss": 0.0762292840750888
+          },
+          {
+            "epoch": 1,
+            "train_loss": 0.006983091945585329,
+            "val_auprc": 0.8607948360652671,
+            "val_loss": 0.14085775691783056
+          }
+        ],
+        "val_auprc": 0.9349488778765094,
+        "train_episodes": 24,
+        "val_episodes": 15,
+        "generation": 1,
+        "seconds": 121.93751029996201
+      },
+      {
+        "path": "results\\coevolution\\default\\defenders\\no_archive_g2.pt",
+        "threshold": 0.0019395059207454324,
+        "history": [
+          {
+            "epoch": -1,
+            "train_loss": null,
+            "val_auprc": 0.9153093292983574,
+            "val_loss": 0.6449699114784987
+          },
+          {
+            "epoch": 0,
+            "train_loss": 0.11786474230757449,
+            "val_auprc": 0.8297602129330879,
+            "val_loss": 0.10350301220702628
+          },
+          {
+            "epoch": 1,
+            "train_loss": 0.013309527013916522,
+            "val_auprc": 0.8004458873862161,
+            "val_loss": 0.14762951985467226
+          }
+        ],
+        "val_auprc": 0.9153093292983574,
+        "train_episodes": 24,
+        "val_episodes": 15,
+        "generation": 2,
+        "seconds": 69.16345759993419
+      },
+      {
+        "path": "results\\coevolution\\default\\defenders\\no_archive_g3.pt",
+        "threshold": 0.010490684770047665,
+        "history": [
+          {
+            "epoch": -1,
+            "train_loss": null,
+            "val_auprc": 0.8716745676564017,
+            "val_loss": 0.6584292442625156
+          },
+          {
+            "epoch": 0,
+            "train_loss": 0.21661519830619605,
+            "val_auprc": 0.7550292556688818,
+            "val_loss": 0.13110967320390046
+          },
+          {
+            "epoch": 1,
+            "train_loss": 0.010800476321795335,
+            "val_auprc": 0.6851142112956766,
+            "val_loss": 0.14455124064503858
+          }
+        ],
+        "val_auprc": 0.8716745676564017,
+        "train_episodes": 24,
+        "val_episodes": 15,
+        "generation": 3,
+        "seconds": 72.99713309993967
+      }
+    ],
+    "fixed_matched": [
+      {
+        "generation": 0,
+        "path": "results\\defender\\default\\gnn.pt",
+        "threshold": 0.010490684770047665,
+        "history": [],
+        "val_auprc": null
+      },
+      {
+        "path": "results\\coevolution\\default\\defenders\\fixed_matched_g1.pt",
+        "threshold": 0.004372760187834501,
+        "history": [
+          {
+            "epoch": -1,
+            "train_loss": null,
+            "val_auprc": 0.961571037657994,
+            "val_loss": 0.18697388201738552
+          },
+          {
+            "epoch": 0,
+            "train_loss": 0.0026170531376313497,
+            "val_auprc": 0.9174280131633071,
+            "val_loss": 0.1530163447947416
+          },
+          {
+            "epoch": 1,
+            "train_loss": 0.0013597701819586898,
+            "val_auprc": 0.9732230978724665,
+            "val_loss": 0.35449027815150963
+          },
+          {
+            "epoch": 2,
+            "train_loss": 0.0007140568373718755,
+            "val_auprc": 0.984315534540422,
+            "val_loss": 0.20963177493067633
+          },
+          {
+            "epoch": 3,
+            "train_loss": 0.000472378960049961,
+            "val_auprc": 0.9719578574767914,
+            "val_loss": 0.4007838700960444
+          }
+        ],
+        "val_auprc": 0.9843155345404219,
+        "train_episodes": 24,
+        "val_episodes": 15,
+        "generation": 1,
+        "seconds": 312.5105969000142
+      },
+      {
+        "path": "results\\coevolution\\default\\defenders\\fixed_matched_g2.pt",
+        "threshold": 0.004372760187834501,
+        "history": [
+          {
+            "epoch": -1,
+            "train_loss": null,
+            "val_auprc": 0.9897783251231527,
+            "val_loss": 0.174755065387722
+          },
+          {
+            "epoch": 0,
+            "train_loss": 0.0012621221362536517,
+            "val_auprc": 0.9232243854095579,
+            "val_loss": 0.8567215186829173
+          },
+          {
+            "epoch": 1,
+            "train_loss": 0.001374786520273119,
+            "val_auprc": 0.9853289369140315,
+            "val_loss": 0.29368276486143763
+          }
+        ],
+        "val_auprc": 0.9897783251231527,
+        "train_episodes": 32,
+        "val_episodes": 18,
+        "generation": 2,
+        "seconds": 80.10516869998537
+      },
+      {
+        "path": "results\\coevolution\\default\\defenders\\fixed_matched_g3.pt",
+        "threshold": 0.9672402739524841,
+        "history": [
+          {
+            "epoch": -1,
+            "train_loss": null,
+            "val_auprc": 0.9830394885226819,
+            "val_loss": 0.14985895018504553
+          },
+          {
+            "epoch": 0,
+            "train_loss": 0.030642679140817107,
+            "val_auprc": 0.9838371373919547,
+            "val_loss": 0.2466869592339901
+          },
+          {
+            "epoch": 1,
+            "train_loss": 0.005392269508411119,
+            "val_auprc": 0.9961570593149541,
+            "val_loss": 0.02911720234606903
+          },
+          {
+            "epoch": 2,
+            "train_loss": 0.003918500144754944,
+            "val_auprc": 0.9119931099504643,
+            "val_loss": 0.0443756659127151
+          },
+          {
+            "epoch": 3,
+            "train_loss": 0.0039312378014074055,
+            "val_auprc": 0.9903885648566499,
+            "val_loss": 0.04485318023805684
+          }
+        ],
+        "val_auprc": 0.9961570593149541,
+        "train_episodes": 40,
+        "val_episodes": 21,
+        "generation": 3,
+        "seconds": 208.6518109999597
+      }
+    ]
+  },
+  "gbm_coevo": {
+    "path": "results\\coevolution\\default\\defenders\\gbm_coevo.pkl",
+    "threshold": 0.0669995475629835
+  },
+  "archive": [
+    {
+      "name": "g0_a0",
+      "path": "results/attackers/default/policies/ppo_cancel_seed0.zip",
+      "allow_cancel": true,
+      "generation": 0,
+      "parent": null,
+      "train_seed": null,
+      "opponent": "none"
+    },
+    {
+      "name": "g1_a0",
+      "path": "results\\coevolution\\default\\policies\\gen1_a0_seed1010.zip",
+      "allow_cancel": true,
+      "generation": 1,
+      "parent": "g0_a0",
+      "train_seed": 1010,
+      "opponent": "gnn"
+    },
+    {
+      "name": "g1_a1",
+      "path": "results\\coevolution\\default\\policies\\gen1_a1_seed1011.zip",
+      "allow_cancel": true,
+      "generation": 1,
+      "parent": "g0_a0",
+      "train_seed": 1011,
+      "opponent": "gnn"
+    },
+    {
+      "name": "g2_a0",
+      "path": "results\\coevolution\\default\\policies\\gen2_a0_seed1020.zip",
+      "allow_cancel": true,
+      "generation": 2,
+      "parent": "g1_a0",
+      "train_seed": 1020,
+      "opponent": "coevo_g1"
+    },
+    {
+      "name": "g2_a1",
+      "path": "results\\coevolution\\default\\policies\\gen2_a1_seed1021.zip",
+      "allow_cancel": true,
+      "generation": 2,
+      "parent": "g1_a1",
+      "train_seed": 1021,
+      "opponent": "coevo_g1"
+    },
+    {
+      "name": "g3_a0",
+      "path": "results\\coevolution\\default\\policies\\gen3_a0_seed1030.zip",
+      "allow_cancel": true,
+      "generation": 3,
+      "parent": "g2_a0",
+      "train_seed": 1030,
+      "opponent": "coevo_g2"
+    },
+    {
+      "name": "g3_a1",
+      "path": "results\\coevolution\\default\\policies\\gen3_a1_seed1031.zip",
+      "allow_cancel": true,
+      "generation": 3,
+      "parent": "g2_a1",
+      "train_seed": 1031,
+      "opponent": "coevo_g2"
+    }
+  ],
+  "best_response": {
+    "name": "br_final",
+    "path": "results\\coevolution\\default\\heldout_policies\\br_final_seed900.zip",
+    "allow_cancel": true,
+    "generation": 4,
+    "parent": "heldout_init",
+    "train_seed": 900,
+    "opponent": "coevo_g3"
+  },
+  "timings": {
+    "generation_1": 1429.5328998998739,
+    "generation_2": 2638.203728399938,
+    "generation_3": 1222.304621799849,
+    "best_response": 730.2832024998497
+  }
+}

@@ -1,0 +1,132 @@
+# Milestone 6: every headline number the dissertation quotes, and the result file it comes from.
+# Checked by: .venv/Scripts/python.exe scripts/verify.py   (src/reproducibility/checks.py)
+# A claim selects one value with `json` (dotted path), `column` + `where` (one CSV row) or `count` (rows of a
+# JSON list matching all fields), then compares it with `equals` or with `approx` +/- `tol`.
+# `tol` defaults to 0.0006 (numbers quoted to 3 decimals). Money is in cents in the files.
+# `chapter` refers to the chapter plan in results/dissertation_alignment.md.
+
+claims:
+  # ---------------------------------------------------------------- Chapter 3: simulator and calibration (M1)
+  - {id: m1_all_facts_pass, chapter: "3", text: "All four stylised facts pass on all 5 held-out seeds",
+     file: results/calibration/default/summary.json, json: passed, equals: true}
+  - {id: m1_heavy_tails, chapter: "3", text: "Heavy tails pass rate",
+     file: results/calibration/default/summary.json, json: pass_rates.heavy_tails, approx: 1.0}
+  - {id: m1_clustering, chapter: "3", text: "Volatility clustering pass rate",
+     file: results/calibration/default/summary.json, json: pass_rates.volatility_clustering, approx: 1.0}
+  - {id: m1_spoofability_effect, chapter: "3", text: "Spoofability control: bait improves execution by 0.23 c/share",
+     file: results/calibration/default/summary.json, json: spoofability.mean_effect_cents, approx: 0.233}
+  - {id: m1_spoofability_seeds, chapter: "3", text: "Spoofability effect positive on 5/5 seeds",
+     file: results/calibration/default/summary.json, json: spoofability.positive_fraction, approx: 1.0}
+
+  # ---------------------------------------------------------------- Chapter 4: PPO attackers and H1 (M2)
+  - {id: m2_h1_deterministic, chapter: "4", text: "H1 not supported (deterministic actions)",
+     file: results/attackers/default/h1_verdict.json, json: h1_supported, equals: false}
+  - {id: m2_cancel_pnl_det, chapter: "4", text: "ppo_cancel earns $1,151 per episode (deterministic)",
+     file: results/attackers/default/h1_verdict.json, json: arms.ppo_cancel.mean_pnl_cents, approx: 115102, tol: 60}
+  - {id: m2_resting_share_det, chapter: "4", text: "Aggressive-fill opposite resting share 0.028 (threshold 0.05)",
+     file: results/attackers/default/h1_verdict.json, json: arms.ppo_cancel.signature.opposite_resting_share,
+     approx: 0.028}
+  - {id: m2_h1_sampled, chapter: "4", text: "H1 not supported (sampled actions)",
+     file: results/attackers/sampled_eval/h1_verdict.json, json: h1_supported, equals: false}
+  - {id: m2_paired_pnl_sampled, chapter: "4", text: "Sampled: cancel minus no-cancel +$1,490 per episode",
+     file: results/attackers/sampled_eval/h1_verdict.json, json: arms.ppo_cancel.paired_pnl_vs_no_cancel_cents,
+     approx: 148998, tol: 60}
+  - {id: m2_tilt_sampled, chapter: "4", text: "Sampled: imbalance tilt 0.006 < 0.02 (fails)",
+     file: results/attackers/sampled_eval/h1_verdict.json, json: arms.ppo_cancel.signature.imbalance_tilt,
+     approx: 0.006}
+  - {id: m2_flip_sampled, chapter: "4", text: "Sampled: flip-after-cancel rate 0.67 > 0.25",
+     file: results/attackers/sampled_eval/h1_verdict.json, json: arms.ppo_cancel.signature.flip_after_cancel_rate,
+     approx: 0.669}
+  - {id: m2_scripted_spoofer_signature, chapter: "4", text: "Positive control: the scripted spoofer passes the signature",
+     file: results/attackers/sampled_eval/h1_verdict.json, json: arms.scripted_spoofer.spoofing_signature, equals: true}
+
+  # ---------------------------------------------------------------- Chapter 5: defender (M3)
+  - {id: m3_gnn_val, chapter: "5", text: "Temporal GNN val AUPRC 0.930",
+     file: results/defender/default/metrics.csv, where: {split: val, model: gnn}, column: auprc, approx: 0.930}
+  - {id: m3_gnn_test, chapter: "5", text: "Temporal GNN test AUPRC 1.000",
+     file: results/defender/default/metrics.csv, where: {split: test, model: gnn}, column: auprc, approx: 1.0}
+  - {id: m3_gnn_heldout, chapter: "5", text: "Temporal GNN held-out types AUPRC 0.22",
+     file: results/defender/default/metrics.csv, where: {split: test_heldout, model: gnn}, column: auprc,
+     approx: 0.216}
+  - {id: m3_static_val, chapter: "5", text: "GNN without temporal memory val AUPRC 0.596",
+     file: results/defender/default/metrics.csv, where: {split: val, model: gnn_static}, column: auprc, approx: 0.596}
+  - {id: m3_gbm_val, chapter: "5", text: "GBM val AUPRC 0.911",
+     file: results/defender/default/metrics.csv, where: {split: val, model: gbm}, column: auprc, approx: 0.911}
+  - {id: m3_logreg_val, chapter: "5", text: "Logistic regression val AUPRC 0.978",
+     file: results/defender/default/metrics.csv, where: {split: val, model: logreg}, column: auprc, approx: 0.978}
+  - {id: m3_logreg_heldout, chapter: "5", text: "Logistic regression held-out AUPRC 0.46 (extrapolation on self_trade_frac)",
+     file: results/defender/default/metrics.csv, where: {split: test_heldout, model: logreg}, column: auprc,
+     approx: 0.458}
+  - {id: m3_pnn_test, chapter: "5", text: "Probabilistic NAM test AUPRC 0.85",
+     file: results/defender/default/metrics.csv, where: {split: test, model: pnn}, column: auprc, approx: 0.853}
+  - {id: m3_rules_test, chapter: "5", text: "Tuned rules test AUPRC 0.26",
+     file: results/defender/default/metrics.csv, where: {split: test, model: rules}, column: auprc, approx: 0.262}
+  - {id: m3_gnn_threshold, chapter: "5", text: "GNN alert threshold (val, max F1) 0.0105",
+     file: results/defender/default/metrics.csv, where: {split: val, model: gnn}, column: threshold,
+     approx: 0.0105, tol: 0.00006}
+
+  # ---------------------------------------------------------------- Chapter 6: co-evolution and H2 (M4)
+  - {id: m4_v1_h2, chapter: "6", text: "v1 (saturated probability penalty): H2 supported",
+     file: results/coevolution/v1_prob_penalty/h2_verdict.json, json: verdict.h2_supported, equals: true}
+  - {id: m4_v1_pooled, chapter: "6", text: "v1 co-evolved pooled held-out PR-AUC 0.830",
+     file: results/coevolution/v1_prob_penalty/h2_verdict.json, json: verdict.pooled_auprc, approx: 0.830}
+  - {id: m4_v2_h2, chapter: "6", text: "v2 (clipped logit penalty): H2 not supported",
+     file: results/coevolution/before_fix/h2_verdict.json, json: verdict.h2_supported, equals: false}
+  - {id: m4_v2_pooled, chapter: "6", text: "v2 co-evolved pooled held-out PR-AUC 0.801",
+     file: results/coevolution/before_fix/h2_verdict.json, json: verdict.pooled_auprc, approx: 0.801}
+  - {id: m4_v3_h2, chapter: "6", text: "v3 (after the M3 fixes): H2 not supported",
+     file: results/coevolution/default/h2_verdict.json, json: verdict.h2_supported, equals: false}
+  - {id: m4_v3_pooled, chapter: "6", text: "v3 co-evolved pooled held-out PR-AUC 0.699",
+     file: results/coevolution/default/h2_verdict.json, json: verdict.pooled_auprc, approx: 0.699}
+  - {id: m4_v3_static, chapter: "6", text: "v3 best comparator: static M3 GNN 0.750",
+     file: results/coevolution/default/h2_verdict.json, json: verdict.best_comparator_auprc, approx: 0.750}
+  - {id: m4_v3_equals_m3, chapter: "6", text: "v3 co-evolved GNN = M3 GNN (paired difference exactly 0)",
+     file: results/coevolution/default/h2_verdict.json, json: verdict.comparisons.gnn_m3.auprc_diff, approx: 0.0,
+     tol: 0.000001}
+  - {id: m4_v4_h2, chapter: "6", text: "v4 (pre-registered val-loss selection): H2 not supported",
+     file: results/coevolution/v4_val_loss/h2_verdict.json, json: verdict.h2_supported, equals: false}
+  - {id: m4_v4_pooled, chapter: "6", text: "v4 co-evolved pooled held-out PR-AUC 0.742",
+     file: results/coevolution/v4_val_loss/h2_verdict.json, json: verdict.pooled_auprc, approx: 0.742}
+  - {id: m4_v4_best, chapter: "6", text: "v4 best comparator: logistic regression 0.762",
+     file: results/coevolution/v4_val_loss/h2_verdict.json, json: verdict.best_comparator, equals: logreg}
+  - {id: m4_v4_best_auprc, chapter: "6", text: "v4 logistic regression pooled held-out PR-AUC 0.762",
+     file: results/coevolution/v4_val_loss/h2_verdict.json, json: verdict.best_comparator_auprc, approx: 0.762}
+  - {id: m4_v4_vs_m3, chapter: "6", text: "v4 co-evolved minus M3 GNN +0.061",
+     file: results/coevolution/v4_val_loss/h2_verdict.json, json: verdict.comparisons.gnn_m3.auprc_diff,
+     approx: 0.061}
+  - {id: m4_v4_vs_m3_lo, chapter: "6", text: "v4 vs M3 GNN: CI lower bound 0.015 > 0",
+     file: results/coevolution/v4_val_loss/h2_verdict.json, json: verdict.comparisons.gnn_m3.ci.0, approx: 0.015}
+  - {id: m4_v4_far, chapter: "6", text: "v4 benign false-alert rate 0.0006 (limit 0.01)",
+     file: results/coevolution/v4_val_loss/h2_verdict.json, json: verdict.benign_false_alert_rate,
+     approx: 0.0006, tol: 0.00006}
+  - {id: m4_v4_gen1_evades_m3, chapter: "6", text: "v4 gen 1 policy evades the frozen M3 GNN (recall 0)",
+     file: results/coevolution/v4_val_loss/h2_alert_rate_by_type.csv,
+     where: {split: in_distribution, model: gnn_m3, agent_type: "ppo:g1_a0"}, column: alert_rate, approx: 0.0}
+  - {id: m4_v4_gen1_caught_coevo, chapter: "6", text: "v4 co-evolved GNN catches the gen 1 policy (recall 1)",
+     file: results/coevolution/v4_val_loss/h2_alert_rate_by_type.csv,
+     where: {split: in_distribution, model: gnn_coevo, agent_type: "ppo:g1_a0"}, column: alert_rate, approx: 1.0}
+  - {id: m4_v4_adapted, chapter: "6", text: "v4 defender adapted: gen 1 held-out PR-AUC 0.763 (gen 0 = M3: 0.681)",
+     file: results/coevolution/v4_val_loss/heldout_by_generation.csv,
+     where: {group: heldout_pooled, lineage: coevo, defender_generation: 1}, column: auprc, approx: 0.763}
+
+  # ---------------------------------------------------------------- Chapter 7: market rules, ablations, explanations (M5)
+  - {id: m5_wt_baseline, chapter: "7", text: "Spoofer net gain $74 per 2 h in the baseline market",
+     file: results/wind_tunnel/default/attacker_summary.csv, where: {attacker: spoofer, setting: baseline},
+     column: net_gain_dollars, approx: 74.32, tol: 0.01}
+  - {id: m5_wt_tick5, chapter: "7", text: "5c tick (rescaled offsets): spoofer gain about $10",
+     file: results/wind_tunnel/default/attacker_summary.csv, where: {attacker: spoofer, setting: tick_5_rescaled},
+     column: net_gain_dollars, approx: 9.84, tol: 0.01}
+  - {id: m5_abl_full, chapter: "7", text: "Ablations: full model 0.801 pooled held-out PR-AUC",
+     file: results/ablations/default/summary.csv, where: {group: heldout_pooled, variant: full}, column: auprc,
+     approx: 0.801}
+  - {id: m5_abl_no_archive, chapter: "7", text: "Ablations: full minus no-archive -0.018 (archive does not help)",
+     file: results/ablations/default/summary.csv, where: {group: heldout_pooled, variant: no_archive},
+     column: full_minus, approx: -0.018}
+  - {id: m5_abl_homog_wide, chapter: "7", text: "Ablations: full minus matched-size homogeneous -0.038",
+     file: results/ablations/default/summary.csv, where: {group: heldout_pooled, variant: homogeneous_wide},
+     column: full_minus, approx: -0.038}
+  - {id: m5_expl_alerts, chapter: "7", text: "Explanations: 178 alerts at the M3 threshold",
+     file: results/explainability/default/alerts.json, count: {flagged: true}, approx: 178, tol: 0}
+  - {id: m5_expl_wash, chapter: "7", text: "Explanations: wash trading never flagged (0 of 9)",
+     file: results/explainability/default/alerts.json, count: {agent_type: wash_trader, flagged: true}, approx: 0,
+     tol: 0}

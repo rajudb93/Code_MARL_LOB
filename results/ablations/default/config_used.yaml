@@ -1,0 +1,50 @@
+ablations:
+  run_name: default
+  output_dir: results/ablations
+  coevolution_config: configs/coevolution.yaml
+  workers: 1
+  seeds:
+  - 0
+  - 1
+  - 2
+  n_boot: 1000
+  latest_policy_seed: 0
+  max_episodes: null
+  gnn: {}
+  variants:
+  - name: full
+    archive: true
+    temporal: true
+    heterogeneous: true
+    modifies: true
+    match_parameters: false
+  - name: no_archive
+    archive: false
+    temporal: true
+    heterogeneous: true
+    modifies: true
+    match_parameters: false
+  - name: no_temporal
+    archive: true
+    temporal: false
+    heterogeneous: true
+    modifies: true
+    match_parameters: false
+  - name: homogeneous
+    archive: true
+    temporal: true
+    heterogeneous: false
+    modifies: true
+    match_parameters: false
+  - name: homogeneous_wide
+    archive: true
+    temporal: true
+    heterogeneous: false
+    modifies: true
+    match_parameters: true
+  - name: no_modifies
+    archive: true
+    temporal: true
+    heterogeneous: true
+    modifies: false
+    match_parameters: false

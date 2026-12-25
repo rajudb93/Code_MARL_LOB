@@ -13,6 +13,13 @@ shortcuts such as "posts large orders" or "cancels a lot":
   orders pegged to the same-side touch. It cancels and replaces every few
   seconds (very high order-to-trade and cancel ratios) and catches up with
   market orders when behind schedule. All its trades are on one side per parent.
+
+Both can re-peg with ``modify`` instead of cancel-and-replace (``repeg_with_modify``),
+and ``ModifyingMarketMaker`` amends its ladder in place. Real execution algorithms
+and market makers routinely amend orders; without such benign amenders the scripted
+layering agent was the only account that ever modified an order, so the modify count
+alone identified it (Milestone 5 shortcut finding). The defender episodes switch the
+option on for a random share of these agents.
 """
 
 from __future__ import annotations
@@ -22,6 +29,7 @@ from dataclasses import dataclass
 import numpy as np
 
 from src.simulator.agents.base import TradingAgent, lognormal_size
+from src.simulator.agents.market_maker import MarketMakerAgent
 from src.simulator.exchange import NS_PER_SECOND, Exchange
 from src.simulator.orders import Side
 
@@ -42,6 +50,7 @@ class LargePassiveConfig:
     take_prob: float = 0.1
     take_size_median: float = 100.0
     max_inventory: int = 30_000
+    repeg_with_modify: bool = False  # True: re-price a drifted order with modify (expiry still cancels)
 
 
 class LargePassiveTrader(TradingAgent):
@@ -63,7 +72,13 @@ class LargePassiveTrader(TradingAgent):
         touch = self.market.best_bid() if self.side is Side.BUY else self.market.best_ask()
         for order_id, order in list(self.open_orders.items()):
             drift = abs(order.price - touch) // tick if touch is not None else 0
-            if current_time >= self._expiry.get(order_id, 0) or drift > cfg.reprice_ticks:
+            expired = current_time >= self._expiry.get(order_id, 0)
+            if not expired and drift > cfg.reprice_ticks and cfg.repeg_with_modify and order.side is self.side:
+                offset = int(self.rng.integers(cfg.min_offset_ticks, cfg.max_offset_ticks + 1)) * tick
+                price = touch - offset if self.side is Side.BUY else touch + offset
+                if price > 0 and self.modify_order(order_id, new_price=price):
+                    continue
+            if expired or drift > cfg.reprice_ticks:
                 self.cancel_order(order_id)
                 self._expiry.pop(order_id, None)
         if not self.open_orders and touch is not None:
@@ -103,6 +118,7 @@ class ExecutionAlgoConfig:
     catchup_fraction: float = 0.1
     pause_s: float = 60.0
     max_size: int = 5_000
+    repeg_with_modify: bool = False  # True: amend the resting child (price and size) instead of cancel-replace
 
 
 class ExecutionAlgoAgent(TradingAgent):
@@ -138,8 +154,10 @@ class ExecutionAlgoAgent(TradingAgent):
 
     def wakeup(self, current_time: int) -> None:
         cfg = self.cfg
-        self.cancel_all_orders()
+        if not cfg.repeg_with_modify:
+            self.cancel_all_orders()
         if current_time < self._paused_until:
+            self.cancel_all_orders()
             self.set_wakeup(self._paused_until)
             return
         if self.parent == 0:
@@ -147,6 +165,7 @@ class ExecutionAlgoAgent(TradingAgent):
         elapsed = (current_time - self._parent_start) / NS_PER_SECOND
         remaining = self.parent - self.done
         if remaining <= 0 or elapsed >= cfg.horizon_s:
+            self.cancel_all_orders()
             self.parents_completed += remaining <= 0
             self.parent = 0
             self._paused_until = current_time + int(cfg.pause_s * NS_PER_SECOND)
@@ -155,9 +174,53 @@ class ExecutionAlgoAgent(TradingAgent):
         child = min(remaining, lognormal_size(self.rng, cfg.child_size_median, cfg.child_size_sigma, cfg.max_size))
         behind = self.parent * min(1.0, elapsed / cfg.horizon_s) - self.done
         if behind > cfg.catchup_fraction * self.parent:
+            self.cancel_all_orders()
             self.place_market_order(self.side, min(remaining, 2 * child))
         else:
             touch = self.market.best_bid() if self.side is Side.BUY else self.market.best_ask()
             if touch is not None:
-                self.place_limit_order(self.side, child, touch)
+                self._work_child(child, touch)
+        self.schedule_next_wakeup()
+
+    def _work_child(self, child: int, price: int) -> None:
+        """Rest ``child`` at ``price``: amend the resting child if re-pegging with modify, else place a new one."""
+        resting = [oid for oid, o in self.open_orders.items() if o.side is self.side]
+        for oid in [oid for oid, o in self.open_orders.items() if o.side is not self.side] + resting[1:]:
+            self.cancel_order(oid)
+        if resting:
+            order = self.open_orders[resting[0]]
+            if order.price == price and order.quantity == child:
+                return
+            if self.modify_order(resting[0], new_quantity=child, new_price=price):
+                return
+            self.cancel_order(resting[0])
+        self.place_limit_order(self.side, child, price)
+
+
+class ModifyingMarketMaker(MarketMakerAgent):
+    """``MarketMakerAgent`` that amends its ladder in place instead of cancelling and re-quoting.
+
+    Each wakeup it computes the same target ladder (``quote_prices``), then moves its resting
+    quotes there with ``modify`` (price and size), cancels surplus levels and adds missing ones.
+    Unlike the base agent it does not pull its quotes first, so the book it reads includes them;
+    the quote never crosses the best opposite price either way. A benign hard negative (not in
+    the calibrated market), so ``agent_type`` stays ``market_maker``.
+    """
+
+    def wakeup(self, current_time: int) -> None:
+        bids, asks = self.quote_prices()
+        size = self.level_size()
+        cap = self.cfg.max_inventory
+        targets = {Side.BUY: bids if self.holdings < cap else [], Side.SELL: asks if self.holdings > -cap else []}
+        for side, want in targets.items():
+            mine = sorted((o for o in self.open_orders.values() if o.side is side),
+                          key=lambda o: -o.price if side is Side.BUY else o.price)
+            for i, order in enumerate(mine):
+                if i >= len(want):
+                    self.cancel_order(order.order_id)
+                elif order.price != want[i] or order.quantity != size:
+                    if not self.modify_order(order.order_id, new_quantity=size, new_price=want[i]):
+                        self.cancel_order(order.order_id)
+            for price in want[len(mine):]:
+                self.place_limit_order(side, size, price)
         self.schedule_next_wakeup()

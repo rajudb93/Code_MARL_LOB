@@ -1,0 +1,154 @@
+# Milestone 6: reproducibility profiles. Runner: src/reproducibility/runner.py.
+# Run: .venv/Scripts/python.exe scripts/reproduce.py --profile smoke   (or: -m src.experiments.reproduce)
+#      .venv/Scripts/python.exe scripts/reproduce.py --list
+# Each stage is `python -m src.experiments.<module> --config <config> <args>`, run in a subprocess with its own
+# log under results/reproducibility/<profile>/logs/. Stages resume: a finished stage leaves <stage>.done.
+# `rewrite` (profile) and `overrides` (stage) produce a derived config under results/reproducibility/<profile>/configs/.
+# Tokens: {run_name} = the profile's run_name; {derived:<stage>} = path of that stage's derived config.
+# Memory: the machine has 16 GB; keep workers at 1-2 for the heavy stages (CLAUDE.md).
+
+reproduce:
+  profiles:
+    smoke:
+      description: every milestone in quick mode, chained on its own outputs (does not touch the curated runs)
+      run_name: m6_smoke
+      expected_minutes: 15
+      rewrite:                          # upstream inputs come from this profile's own earlier stages
+        results/defender/default: results/defender/{run_name}
+        results/attackers/default: results/attackers/{run_name}
+        configs/coevolution.yaml: "{derived:coevolution}"
+      stages:
+        - name: calibration
+          description: "M1: one 30-minute session, stylised facts (too short to pass; checks the pipeline)"
+          module: run_calibration
+          config: configs/calibration.yaml
+          args: [--seeds, "0", --duration, "1800", --no-spoofability, --workers, "1", --run-name, "{run_name}"]
+          outputs: ["results/calibration/{run_name}"]
+        - name: defender
+          description: "M3: 10 short labelled episodes, all detectors, cache for M2 and M4"
+          module: run_defender_benchmark
+          config: configs/defender.yaml
+          args: [--quick, --workers, "2", --run-name, "{run_name}"]
+          outputs: ["results/defender/{run_name}"]
+        - name: attackers
+          description: "M2: PPO with and without cancels, 2 seeds x 8k steps, H1 test, detector check"
+          module: run_attacker_experiment
+          config: configs/attacker.yaml
+          args: [--run-name, "{run_name}", --workers, "2"]
+          overrides:
+            attacker:
+              train_seeds: [0, 1]       # seed 1 is the held-out policy of M4
+              eval_seeds: [200000, 200001]
+              detector_seeds: [300000]
+              env: {episode_s: 120.0}
+              ppo: {total_timesteps: 8192, n_steps: 512, n_envs: 2}
+          requires: ["results/defender/{run_name}/detectors.pkl"]
+          outputs: ["results/attackers/{run_name}"]
+        - name: attackers_sampled
+          description: "M2: H1 recheck of the same policies with sampled actions"
+          module: run_attacker_experiment
+          config: configs/attacker_sampled.yaml
+          args: [--stage, eval, --run-name, "{run_name}_sampled"]
+          overrides:
+            attacker:
+              eval_seeds: [200000, 200001]
+              detector_seeds: [300000]
+              env: {episode_s: 120.0}
+          requires: ["results/attackers/{run_name}/policies/ppo_cancel_seed0.zip"]
+          outputs: ["results/attackers/{run_name}_sampled"]
+        - name: coevolution
+          description: "M4 (v4 settings): 2 generations x 1 attacker, all controls, isolation audit, H2"
+          module: run_coevolution
+          config: configs/coevolution_v4.yaml
+          args: [--quick, --workers, "2", --run-name, "{run_name}"]
+          overrides:
+            coevolution: {run_name: "{run_name}"}   # so the M5 stages find this run
+          requires: ["results/attackers/{run_name}/policies/ppo_cancel_seed1.zip", "results/defender/{run_name}/gnn.pt"]
+          outputs: ["results/coevolution/{run_name}"]
+        - name: wind_tunnel
+          description: "M5: a few rule settings with paired seeds"
+          module: wind_tunnel
+          config: configs/wind_tunnel.yaml
+          args: [--quick, --workers, "2", --run-name, "{run_name}"]
+          requires: ["results/attackers/{run_name}/policies/ppo_cancel_seed0.zip"]
+          outputs: ["results/wind_tunnel/{run_name}"]
+        - name: ablations
+          description: "M5: ablation matrix, 1 seed, 1 epoch"
+          module: ablations
+          config: configs/ablations.yaml
+          args: [--quick, --workers, "1", --run-name, "{run_name}"]
+          requires: ["results/coevolution/{run_name}/defenders.json"]
+          outputs: ["results/ablations/{run_name}"]
+        - name: explanations
+          description: "M5: integrated-gradient explanations of the alerts in 4 episodes"
+          module: explain_alerts
+          config: configs/explainability.yaml
+          args: [--quick, --workers, "1", --run-name, "{run_name}"]
+          requires: ["results/coevolution/{run_name}/defenders.json"]
+          outputs: ["results/explainability/{run_name}"]
+
+    full:
+      description: the dissertation runs; rewrites the curated results/*/default folders (and sampled_eval, v4_val_loss)
+      run_name: default
+      expected_minutes: 600
+      stages:
+        - name: calibration
+          description: "M1: 5 held-out seeds x 6.5 h + 10 spoofability arms; --strict fails on any failed fact"
+          module: run_calibration
+          config: configs/calibration.yaml
+          args: [--strict, --workers, "4"]
+          outputs: [results/calibration/default]
+        - name: defender
+          description: "M3: 64 labelled 30-minute episodes, six detectors (~14 min)"
+          module: run_defender_benchmark
+          config: configs/defender.yaml
+          args: [--workers, "3"]
+          outputs: [results/defender/default]
+        - name: attackers
+          description: "M2: 2 arms x 2 seeds x 300k PPO steps, H1 on 12 held-out seeds (~80 min)"
+          module: run_attacker_experiment
+          config: configs/attacker.yaml
+          requires: [results/defender/default/detectors.pkl]
+          outputs: [results/attackers/default]
+        - name: attackers_sampled
+          description: "M2: H1 recheck with sampled actions (~6 min)"
+          module: run_attacker_experiment
+          config: configs/attacker_sampled.yaml
+          args: [--stage, eval]
+          requires: [results/attackers/default/policies/ppo_cancel_seed0.zip]
+          outputs: [results/attackers/sampled_eval]
+        - name: coevolution_v3
+          description: "M4 v3: fine-tunes selected by val PR-AUC (~2 h)"
+          module: run_coevolution
+          config: configs/coevolution.yaml
+          args: [--workers, "2"]
+          requires: [results/attackers/default/policies/ppo_cancel_seed1.zip, results/defender/default/gnn.pt]
+          outputs: [results/coevolution/default]
+        - name: coevolution_v4
+          description: "M4 v4 (pre-registered): fine-tunes selected by val loss, fresh eval seeds (~1.5 h)"
+          module: run_coevolution
+          config: configs/coevolution_v4.yaml
+          args: [--workers, "2"]
+          requires: [results/attackers/default/policies/ppo_cancel_seed1.zip, results/defender/default/gnn.pt]
+          outputs: [results/coevolution/v4_val_loss]
+        - name: wind_tunnel
+          description: "M5: 17 rule settings, paired seeds (~1.6 h)"
+          module: wind_tunnel
+          config: configs/wind_tunnel.yaml
+          args: [--workers, "2"]
+          requires: [results/attackers/default/policies/ppo_cancel_seed0.zip]
+          outputs: [results/wind_tunnel/default]
+        - name: ablations
+          description: "M5: 6 variants x 3 seeds on the v3 co-evolution data (~2-3 h; 1 worker, 2+ ran out of memory)"
+          module: ablations
+          config: configs/ablations.yaml
+          args: [--workers, "1"]
+          requires: [results/coevolution/default/defenders.json]
+          outputs: [results/ablations/default]
+        - name: explanations
+          description: "M5: explain every alert of the M3 GNN weights at the M3 threshold (~40 min)"
+          module: explain_alerts
+          config: configs/explainability.yaml
+          args: [--workers, "2"]
+          requires: [results/coevolution/default/defenders.json]
+          outputs: [results/explainability/default]

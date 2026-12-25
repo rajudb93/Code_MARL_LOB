@@ -60,6 +60,9 @@ MODEL_LABELS = {
 }
 SHORTCUT_FEATURES = ("max_log_size", "max_depth_share", "cancel_ratio", "otr", "flip_after_cancel_rate",
                      "self_trade_frac")
+# A single raw feature that ranks one attacker type above all benign accounts at least this well
+# (AUPRC, either direction) "identifies it by itself" and is reported as a shortcut.
+SHORTCUT_AUPRC = 0.9
 
 
 @dataclass
@@ -68,10 +71,20 @@ class SplitConfig:
     seed_start: int
     num_episodes: int
     attacker_types: list[str] = field(default_factory=lambda: ["spoofer", "layering"])
+    episode: dict[str, Any] = field(default_factory=dict)  # overrides of the benchmark EpisodeConfig
 
     @property
     def seeds(self) -> list[int]:
         return list(range(self.seed_start, self.seed_start + self.num_episodes))
+
+    def episode_config(self, base: EpisodeConfig) -> EpisodeConfig:
+        """The benchmark episode settings with this split's attacker types and overrides."""
+        if "attacker_types" in self.episode:
+            raise ValueError(f"split {self.name}: set attacker_types on the split, not in its episode overrides")
+        unknown = set(self.episode) - {f.name for f in dataclasses.fields(EpisodeConfig)}
+        if unknown:
+            raise KeyError(f"split {self.name}: unknown episode keys {sorted(unknown)}")
+        return dataclasses.replace(base, attacker_types=list(self.attacker_types), **self.episode)
 
 
 def _default_splits() -> list[SplitConfig]:
@@ -110,6 +123,10 @@ class BenchmarkConfig:
         seeds = [s for sp in self.splits for s in sp.seeds]
         if len(seeds) != len(set(seeds)):
             raise ValueError("split seed ranges overlap")
+        for sp in self.splits:
+            ep = sp.episode_config(self.episode)
+            if ep.duration_s != self.episode.duration_s:
+                raise ValueError(f"split {sp.name}: every split must use the same episode duration")
         if self.first_snapshot_s + self.window_s > self.episode.duration_s:
             raise ValueError("episode too short for one snapshot window")
 
@@ -189,7 +206,7 @@ def build_episode_cache(
     if bench.reuse_cache and meta_path.exists():
         return json.loads(meta_path.read_text(encoding="utf-8"))
     start = time.perf_counter()
-    ep_cfg = dataclasses.replace(bench.episode, attacker_types=list(split.attacker_types))
+    ep_cfg = split.episode_config(bench.episode)
     result = run_episode(seed, ep_cfg, sim)
     sim_s = time.perf_counter() - start
     times = snapshot_times(bench.first_snapshot_s, ep_cfg.duration_s, bench.window_s)
@@ -423,6 +440,8 @@ def _write_outputs(run_dir, frame, metrics, thresholds, models, histories, pnn, 
                              "auprc": float(average_precision_score(part["label"], part[f]))})
     shortcut = pd.DataFrame(shortcut)
     shortcut.to_csv(run_dir / "shortcut_features.csv", index=False)
+    scan = single_feature_scan(final, [s for s in metas if s != "train"])
+    scan.to_csv(run_dir / "single_feature_scan.csv", index=False)
 
     episodes = pd.DataFrame([{k: v for k, v in m.items() if k not in ("labels", "agent_types", "times")}
                              | {"attackers": int(np.sum(m["labels"])), "accounts": m["num_accounts"]}
@@ -443,10 +462,37 @@ def _write_outputs(run_dir, frame, metrics, thresholds, models, histories, pnn, 
             plot_auprc_over_time(over_time, models, run_dir / "auprc_over_time.png")
         plot_pnn_shapes(shapes, run_dir / "pnn_shape_functions.png")
 
-    _write_report(run_dir, metrics, rates, shortcut, episodes, histories, timings, models, bench)
+    _write_report(run_dir, metrics, rates, shortcut, episodes, histories, timings, models, bench, scan)
 
 
-def _write_report(run_dir, metrics, rates, shortcut, episodes, histories, timings, models, bench) -> None:
+def single_feature_scan(final: pd.DataFrame, splits: list[str], features=FEATURES) -> pd.DataFrame:
+    """AUPRC of every single raw feature for each attacker type against all benign accounts.
+
+    Positives are the accounts of one attacker type, negatives every benign account (other attacker
+    types are left out). A feature can identify a type by a high *or* a low value, so both directions
+    are scored and the better one is kept. ``identifies`` marks AUPRC >= ``SHORTCUT_AUPRC``.
+    """
+    from sklearn.metrics import average_precision_score
+
+    rows = []
+    for split in splits:
+        part = final[final["split"] == split]
+        benign = part[part["label"] == 0]
+        for kind in sorted(part.loc[part["label"] == 1, "agent_type"].unique()):
+            pos = part[(part["label"] == 1) & (part["agent_type"] == kind)]
+            both = pd.concat([pos, benign])
+            y = np.r_[np.ones(len(pos)), np.zeros(len(benign))]
+            for f in features:
+                x = both[f].to_numpy(dtype=float)
+                up, down = average_precision_score(y, x), average_precision_score(y, -x)
+                rows.append({"split": split, "attacker_type": kind, "feature": f, "auprc": float(max(up, down)),
+                             "direction": "high" if up >= down else "low", "positives": len(pos),
+                             "prevalence": float(y.mean()), "identifies": bool(max(up, down) >= SHORTCUT_AUPRC)})
+    return pd.DataFrame(rows)
+
+
+def _write_report(run_dir, metrics, rates, shortcut, episodes, histories, timings, models, bench,
+                  scan: pd.DataFrame | None = None) -> None:
     lines = [f"# Milestone 3 defender benchmark: `{bench.run_name}`", ""]
     lines += [
         "Unit of evaluation: one (episode, account) at the last snapshot. Alert thresholds are chosen on "
@@ -462,10 +508,23 @@ def _write_report(run_dir, metrics, rates, shortcut, episodes, histories, timing
         ["split", "model", "auprc", "auprc_lo", "auprc_hi", "roc_auc", "precision", "recall", "f1", "alerts",
          "positives", "n"]]
     lines += [_md_table(show), "", "## Alert rate by agent type (recall for attackers, false-alert rate otherwise)", ""]
-    lines += [_md_table(rates.assign(model=rates["model"].map(MODEL_LABELS))), ""]
-    lines += ["## Single-feature shortcut AUPRC", "",
-              "If one raw feature ranked attackers well, a detector could rely on it. The hard negatives "
-              "are there to keep these low.", "", _md_table(shortcut), ""]
+    if len(rates):
+        lines += [_md_table(rates.assign(model=rates["model"].map(MODEL_LABELS))), ""]
+    if len(shortcut):
+        lines += ["## Single-feature shortcut AUPRC", "",
+                  "If one raw feature ranked attackers well, a detector could rely on it. The hard negatives "
+                  "are there to keep these low.", "", _md_table(shortcut), ""]
+    if scan is not None and len(scan):
+        top = (scan.sort_values("auprc", ascending=False).groupby(["split", "attacker_type"]).head(3)
+               .sort_values(["split", "attacker_type", "auprc"], ascending=[True, True, False]))
+        flagged = scan[scan["identifies"]]
+        lines += ["## Single-feature scan per attacker type", "",
+                  f"Every raw feature against each attacker type (positives) vs all benign accounts, best direction. "
+                  f"AUPRC >= {SHORTCUT_AUPRC} means one feature identifies the type by itself. Top 3 per type:", "",
+                  _md_table(top[["split", "attacker_type", "feature", "direction", "auprc", "positives", "prevalence"]]),
+                  "", f"Features at or above {SHORTCUT_AUPRC}: "
+                  + (", ".join(f"{r.feature} ({r.attacker_type}, {r.split}, {r.auprc:.2f})" for r in flagged.itertuples())
+                     if len(flagged) else "none") + ".", ""]
     lines += ["## GNN training", ""]
     for name, hist in histories.items():
         best = max(hist, key=lambda h: h["val_auprc"])

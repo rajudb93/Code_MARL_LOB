@@ -17,8 +17,10 @@ episodes with the *same seeds*, and changes one component of ``full``:
 | ``homogeneous_wide`` | yes | yes | no, but widened to the parameter count of ``full`` |
 
 ``no_modifies`` is a *shortcut control*, not a component: it keeps the whole model but hides the two modify-count
-features. Layering agents are the only accounts in any episode that ever modify an order, so those features name the
-attacker. ``shortcut_check`` also re-scores the finished Milestone 3 and 4 defenders with the features hidden.
+features. Before the fix, layering agents were the only accounts that ever modified an order, so those features named
+the attacker; benign market makers, execution algorithms and large passive traders now amend orders too
+(``EpisodeConfig.benign_modify_prob``), and this control checks that the modify counts no longer carry the result.
+``shortcut_check`` also re-scores the finished Milestone 3 and 4 defenders with the features hidden.
 
 - *Archive*: the co-evolution episodes of all three Milestone 4 rounds. Without it, the same seeds, scripted
   attackers and market conditions are re-simulated with every RL policy drawn from the final generation. This
@@ -249,7 +251,9 @@ def shortcut_check(eval_dirs: list[tuple[Path, dict]], coevo: CoevolutionConfig,
         row = {"defender": name, "modify_counts": "visible" if use == "True" else "hidden"}
         for group, splits in GROUPS.items():
             p = frame[frame["split"].isin(splits)]
-            row[f"auprc_{group}"] = average_precision_score(p["label"], p[col])
+            # a group without positives (only in tiny smoke runs) has no PR-AUC
+            row[f"auprc_{group}"] = (average_precision_score(p["label"], p[col]) if (p["label"] == 1).any()
+                                     else float("nan"))
         recall = recall_by_type(frame[frame["label"] == 1], col, stored[name][1])
         rows.append({**row, **{f"recall_{t}": recall[t] for t in ("layering", "spoofer") if t in recall}})
     return pd.DataFrame(rows)
@@ -271,9 +275,14 @@ def seed_mean_diff(frame: pd.DataFrame, cols_a: list[str], cols_b: list[str], n_
         ap = [average_precision_score(y, x[:, j]) for j in range(x.shape[1])]
         return float(np.mean(ap[:na]) - np.mean(ap[na:]))
 
+    nan = float("nan")
+    if not groups:  # a group with no episodes (only in tiny smoke runs): no estimate
+        return nan, nan, nan
     point = diff(range(len(groups)))
     rng = np.random.default_rng(seed)
     vals = [d for d in (diff(rng.integers(0, len(groups), len(groups))) for _ in range(n_boot)) if d is not None]
+    if point is None or not vals:  # no positives in the group
+        return nan, nan, nan
     lo, hi = np.quantile(vals, [0.025, 0.975])
     return point, float(lo), float(hi)
 
@@ -372,7 +381,8 @@ def write_report(ab: AblationConfig, coevo: CoevolutionConfig, info: list[dict],
               "## Recall by attacker type (mean over training seeds, own validation threshold)", "",
               _md_table(recall.reset_index()), "", "## Models", "", _md_table(size), "",
               "## Shortcut check: finished defenders with the modify counts hidden", "",
-              "Only layering agents ever modify orders, so these two features identify them. No retraining here.", "",
+              "Benign market makers, execution algorithms and large passive traders amend orders too, so a large drop "
+              "here would mean the defenders still lean on modify counts. No retraining here.", "",
               _md_table(shortcut), ""]
     m4 = coevo.run_path / "h2_paired_differences.csv"
     if m4.exists():

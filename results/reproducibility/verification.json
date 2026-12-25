@@ -1,0 +1,550 @@
+{
+  "generated": "2026-12-25T20:24:49",
+  "environment": {
+    "python": "3.13.7",
+    "executable": "python.exe",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "machine": "AMD64",
+    "cpu_count": 8,
+    "packages": {
+      "numpy": "2.5.5",
+      "scipy": "1.18.1",
+      "pandas": "3.1.2",
+      "matplotlib": "3.11.2",
+      "torch": "2.15.0+cpu",
+      "torch_geometric": "2.8.1",
+      "scikit-learn": "1.9.1",
+      "gymnasium": "1.4.0",
+      "stable-baselines3": "2.9.2",
+      "PyYAML": "6.0.4",
+      "pytest": "9.2.0"
+    },
+    "git": {
+      "commit": "e8c22a9cd7b18f61ad43eedbb00704c470dc5f5f",
+      "branch": "main",
+      "dirty": true,
+      "changed_files": 41
+    }
+  },
+  "passed": true,
+  "results": [
+    {
+      "check": "configs",
+      "name": "ablations.yaml",
+      "passed": true,
+      "detail": "loads",
+      "chapter": ""
+    },
+    {
+      "check": "configs",
+      "name": "attacker.yaml",
+      "passed": true,
+      "detail": "loads",
+      "chapter": ""
+    },
+    {
+      "check": "configs",
+      "name": "attacker_sampled.yaml",
+      "passed": true,
+      "detail": "loads",
+      "chapter": ""
+    },
+    {
+      "check": "configs",
+      "name": "calibration.yaml",
+      "passed": true,
+      "detail": "loads",
+      "chapter": ""
+    },
+    {
+      "check": "configs",
+      "name": "coevolution.yaml",
+      "passed": true,
+      "detail": "loads",
+      "chapter": ""
+    },
+    {
+      "check": "configs",
+      "name": "coevolution_v4.yaml",
+      "passed": true,
+      "detail": "loads",
+      "chapter": ""
+    },
+    {
+      "check": "configs",
+      "name": "defender.yaml",
+      "passed": true,
+      "detail": "loads",
+      "chapter": ""
+    },
+    {
+      "check": "configs",
+      "name": "evasion_pilot.yaml",
+      "passed": true,
+      "detail": "loads",
+      "chapter": ""
+    },
+    {
+      "check": "configs",
+      "name": "expected_results.yaml",
+      "passed": true,
+      "detail": "loads",
+      "chapter": ""
+    },
+    {
+      "check": "configs",
+      "name": "explainability.yaml",
+      "passed": true,
+      "detail": "loads",
+      "chapter": ""
+    },
+    {
+      "check": "configs",
+      "name": "reproduce.yaml",
+      "passed": true,
+      "detail": "loads",
+      "chapter": ""
+    },
+    {
+      "check": "configs",
+      "name": "wind_tunnel.yaml",
+      "passed": true,
+      "detail": "loads",
+      "chapter": ""
+    },
+    {
+      "check": "claims",
+      "name": "m1_all_facts_pass",
+      "passed": true,
+      "detail": "All four stylised facts pass on all 5 held-out seeds: quoted True, file True",
+      "chapter": "3"
+    },
+    {
+      "check": "claims",
+      "name": "m1_heavy_tails",
+      "passed": true,
+      "detail": "Heavy tails pass rate: quoted 1.0, file 1.0000",
+      "chapter": "3"
+    },
+    {
+      "check": "claims",
+      "name": "m1_clustering",
+      "passed": true,
+      "detail": "Volatility clustering pass rate: quoted 1.0, file 1.0000",
+      "chapter": "3"
+    },
+    {
+      "check": "claims",
+      "name": "m1_spoofability_effect",
+      "passed": true,
+      "detail": "Spoofability control: bait improves execution by 0.23 c/share: quoted 0.233, file 0.2332",
+      "chapter": "3"
+    },
+    {
+      "check": "claims",
+      "name": "m1_spoofability_seeds",
+      "passed": true,
+      "detail": "Spoofability effect positive on 5/5 seeds: quoted 1.0, file 1.0000",
+      "chapter": "3"
+    },
+    {
+      "check": "claims",
+      "name": "m2_h1_deterministic",
+      "passed": true,
+      "detail": "H1 not supported (deterministic actions): quoted False, file False",
+      "chapter": "4"
+    },
+    {
+      "check": "claims",
+      "name": "m2_cancel_pnl_det",
+      "passed": true,
+      "detail": "ppo_cancel earns $1,151 per episode (deterministic): quoted 115102, file 115102.3750",
+      "chapter": "4"
+    },
+    {
+      "check": "claims",
+      "name": "m2_resting_share_det",
+      "passed": true,
+      "detail": "Aggressive-fill opposite resting share 0.028 (threshold 0.05): quoted 0.028, file 0.0275",
+      "chapter": "4"
+    },
+    {
+      "check": "claims",
+      "name": "m2_h1_sampled",
+      "passed": true,
+      "detail": "H1 not supported (sampled actions): quoted False, file False",
+      "chapter": "4"
+    },
+    {
+      "check": "claims",
+      "name": "m2_paired_pnl_sampled",
+      "passed": true,
+      "detail": "Sampled: cancel minus no-cancel +$1,490 per episode: quoted 148998, file 148998.2083",
+      "chapter": "4"
+    },
+    {
+      "check": "claims",
+      "name": "m2_tilt_sampled",
+      "passed": true,
+      "detail": "Sampled: imbalance tilt 0.006 < 0.02 (fails): quoted 0.006, file 0.0061",
+      "chapter": "4"
+    },
+    {
+      "check": "claims",
+      "name": "m2_flip_sampled",
+      "passed": true,
+      "detail": "Sampled: flip-after-cancel rate 0.67 > 0.25: quoted 0.669, file 0.6688",
+      "chapter": "4"
+    },
+    {
+      "check": "claims",
+      "name": "m2_scripted_spoofer_signature",
+      "passed": true,
+      "detail": "Positive control: the scripted spoofer passes the signature: quoted True, file True",
+      "chapter": "4"
+    },
+    {
+      "check": "claims",
+      "name": "m3_gnn_val",
+      "passed": true,
+      "detail": "Temporal GNN val AUPRC 0.930: quoted 0.93, file 0.9295",
+      "chapter": "5"
+    },
+    {
+      "check": "claims",
+      "name": "m3_gnn_test",
+      "passed": true,
+      "detail": "Temporal GNN test AUPRC 1.000: quoted 1.0, file 1.0000",
+      "chapter": "5"
+    },
+    {
+      "check": "claims",
+      "name": "m3_gnn_heldout",
+      "passed": true,
+      "detail": "Temporal GNN held-out types AUPRC 0.22: quoted 0.216, file 0.2160",
+      "chapter": "5"
+    },
+    {
+      "check": "claims",
+      "name": "m3_static_val",
+      "passed": true,
+      "detail": "GNN without temporal memory val AUPRC 0.596: quoted 0.596, file 0.5957",
+      "chapter": "5"
+    },
+    {
+      "check": "claims",
+      "name": "m3_gbm_val",
+      "passed": true,
+      "detail": "GBM val AUPRC 0.911: quoted 0.911, file 0.9111",
+      "chapter": "5"
+    },
+    {
+      "check": "claims",
+      "name": "m3_logreg_val",
+      "passed": true,
+      "detail": "Logistic regression val AUPRC 0.978: quoted 0.978, file 0.9776",
+      "chapter": "5"
+    },
+    {
+      "check": "claims",
+      "name": "m3_logreg_heldout",
+      "passed": true,
+      "detail": "Logistic regression held-out AUPRC 0.46 (extrapolation on self_trade_frac): quoted 0.458, file 0.4582",
+      "chapter": "5"
+    },
+    {
+      "check": "claims",
+      "name": "m3_pnn_test",
+      "passed": true,
+      "detail": "Probabilistic NAM test AUPRC 0.85: quoted 0.853, file 0.8526",
+      "chapter": "5"
+    },
+    {
+      "check": "claims",
+      "name": "m3_rules_test",
+      "passed": true,
+      "detail": "Tuned rules test AUPRC 0.26: quoted 0.262, file 0.2616",
+      "chapter": "5"
+    },
+    {
+      "check": "claims",
+      "name": "m3_gnn_threshold",
+      "passed": true,
+      "detail": "GNN alert threshold (val, max F1) 0.0105: quoted 0.0105, file 0.0105",
+      "chapter": "5"
+    },
+    {
+      "check": "claims",
+      "name": "m4_v1_h2",
+      "passed": true,
+      "detail": "v1 (saturated probability penalty): H2 supported: quoted True, file True",
+      "chapter": "6"
+    },
+    {
+      "check": "claims",
+      "name": "m4_v1_pooled",
+      "passed": true,
+      "detail": "v1 co-evolved pooled held-out PR-AUC 0.830: quoted 0.83, file 0.8296",
+      "chapter": "6"
+    },
+    {
+      "check": "claims",
+      "name": "m4_v2_h2",
+      "passed": true,
+      "detail": "v2 (clipped logit penalty): H2 not supported: quoted False, file False",
+      "chapter": "6"
+    },
+    {
+      "check": "claims",
+      "name": "m4_v2_pooled",
+      "passed": true,
+      "detail": "v2 co-evolved pooled held-out PR-AUC 0.801: quoted 0.801, file 0.8011",
+      "chapter": "6"
+    },
+    {
+      "check": "claims",
+      "name": "m4_v3_h2",
+      "passed": true,
+      "detail": "v3 (after the M3 fixes): H2 not supported: quoted False, file False",
+      "chapter": "6"
+    },
+    {
+      "check": "claims",
+      "name": "m4_v3_pooled",
+      "passed": true,
+      "detail": "v3 co-evolved pooled held-out PR-AUC 0.699: quoted 0.699, file 0.6993",
+      "chapter": "6"
+    },
+    {
+      "check": "claims",
+      "name": "m4_v3_static",
+      "passed": true,
+      "detail": "v3 best comparator: static M3 GNN 0.750: quoted 0.75, file 0.7504",
+      "chapter": "6"
+    },
+    {
+      "check": "claims",
+      "name": "m4_v3_equals_m3",
+      "passed": true,
+      "detail": "v3 co-evolved GNN = M3 GNN (paired difference exactly 0): quoted 0.0, file 0.0000",
+      "chapter": "6"
+    },
+    {
+      "check": "claims",
+      "name": "m4_v4_h2",
+      "passed": true,
+      "detail": "v4 (pre-registered val-loss selection): H2 not supported: quoted False, file False",
+      "chapter": "6"
+    },
+    {
+      "check": "claims",
+      "name": "m4_v4_pooled",
+      "passed": true,
+      "detail": "v4 co-evolved pooled held-out PR-AUC 0.742: quoted 0.742, file 0.7423",
+      "chapter": "6"
+    },
+    {
+      "check": "claims",
+      "name": "m4_v4_best",
+      "passed": true,
+      "detail": "v4 best comparator: logistic regression 0.762: quoted logreg, file logreg",
+      "chapter": "6"
+    },
+    {
+      "check": "claims",
+      "name": "m4_v4_best_auprc",
+      "passed": true,
+      "detail": "v4 logistic regression pooled held-out PR-AUC 0.762: quoted 0.762, file 0.7615",
+      "chapter": "6"
+    },
+    {
+      "check": "claims",
+      "name": "m4_v4_vs_m3",
+      "passed": true,
+      "detail": "v4 co-evolved minus M3 GNN +0.061: quoted 0.061, file 0.0610",
+      "chapter": "6"
+    },
+    {
+      "check": "claims",
+      "name": "m4_v4_vs_m3_lo",
+      "passed": true,
+      "detail": "v4 vs M3 GNN: CI lower bound 0.015 > 0: quoted 0.015, file 0.0150",
+      "chapter": "6"
+    },
+    {
+      "check": "claims",
+      "name": "m4_v4_far",
+      "passed": true,
+      "detail": "v4 benign false-alert rate 0.0006 (limit 0.01): quoted 0.0006, file 0.0006",
+      "chapter": "6"
+    },
+    {
+      "check": "claims",
+      "name": "m4_v4_gen1_evades_m3",
+      "passed": true,
+      "detail": "v4 gen 1 policy evades the frozen M3 GNN (recall 0): quoted 0.0, file 0.0000",
+      "chapter": "6"
+    },
+    {
+      "check": "claims",
+      "name": "m4_v4_gen1_caught_coevo",
+      "passed": true,
+      "detail": "v4 co-evolved GNN catches the gen 1 policy (recall 1): quoted 1.0, file 1.0000",
+      "chapter": "6"
+    },
+    {
+      "check": "claims",
+      "name": "m4_v4_adapted",
+      "passed": true,
+      "detail": "v4 defender adapted: gen 1 held-out PR-AUC 0.763 (gen 0 = M3: 0.681): quoted 0.763, file 0.7628",
+      "chapter": "6"
+    },
+    {
+      "check": "claims",
+      "name": "m5_wt_baseline",
+      "passed": true,
+      "detail": "Spoofer net gain $74 per 2 h in the baseline market: quoted 74.32, file 74.3167",
+      "chapter": "7"
+    },
+    {
+      "check": "claims",
+      "name": "m5_wt_tick5",
+      "passed": true,
+      "detail": "5c tick (rescaled offsets): spoofer gain about $10: quoted 9.84, file 9.8417",
+      "chapter": "7"
+    },
+    {
+      "check": "claims",
+      "name": "m5_abl_full",
+      "passed": true,
+      "detail": "Ablations: full model 0.801 pooled held-out PR-AUC: quoted 0.801, file 0.8009",
+      "chapter": "7"
+    },
+    {
+      "check": "claims",
+      "name": "m5_abl_no_archive",
+      "passed": true,
+      "detail": "Ablations: full minus no-archive -0.018 (archive does not help): quoted -0.018, file -0.0183",
+      "chapter": "7"
+    },
+    {
+      "check": "claims",
+      "name": "m5_abl_homog_wide",
+      "passed": true,
+      "detail": "Ablations: full minus matched-size homogeneous -0.038: quoted -0.038, file -0.0378",
+      "chapter": "7"
+    },
+    {
+      "check": "claims",
+      "name": "m5_expl_alerts",
+      "passed": true,
+      "detail": "Explanations: 178 alerts at the M3 threshold: quoted 178, file 178",
+      "chapter": "7"
+    },
+    {
+      "check": "claims",
+      "name": "m5_expl_wash",
+      "passed": true,
+      "detail": "Explanations: wash trading never flagged (0 of 9): quoted 0, file 0",
+      "chapter": "7"
+    },
+    {
+      "check": "hygiene",
+      "name": "no personal or third-party contact details",
+      "passed": true,
+      "detail": "351 files scanned, deny-list of 8 local strings",
+      "chapter": ""
+    },
+    {
+      "check": "hygiene",
+      "name": "no weights, policies, pickles, caches or docs/ files",
+      "passed": true,
+      "detail": "none",
+      "chapter": ""
+    },
+    {
+      "check": "hygiene",
+      "name": "no file above 3 MB",
+      "passed": true,
+      "detail": "none",
+      "chapter": ""
+    },
+    {
+      "check": "hygiene",
+      "name": "tracked total at most 20 MB",
+      "passed": true,
+      "detail": "14.2 MB in 351 files",
+      "chapter": ""
+    },
+    {
+      "check": "smoke",
+      "name": "profile smoke complete",
+      "passed": true,
+      "detail": "updated 2026-12-25T20:06:36",
+      "chapter": ""
+    },
+    {
+      "check": "smoke",
+      "name": "stage calibration",
+      "passed": true,
+      "detail": "ok, exit 0, 0.12 min, 12 files written",
+      "chapter": ""
+    },
+    {
+      "check": "smoke",
+      "name": "stage defender",
+      "passed": true,
+      "detail": "ok, exit 0, 1.55 min, 58 files written",
+      "chapter": ""
+    },
+    {
+      "check": "smoke",
+      "name": "stage attackers",
+      "passed": true,
+      "detail": "ok, exit 0, 3.3 min, 20 files written",
+      "chapter": ""
+    },
+    {
+      "check": "smoke",
+      "name": "stage attackers_sampled",
+      "passed": true,
+      "detail": "ok, exit 0, 1.0 min, 7 files written",
+      "chapter": ""
+    },
+    {
+      "check": "smoke",
+      "name": "stage coevolution",
+      "passed": true,
+      "detail": "ok, exit 0, 2.75 min, 159 files written",
+      "chapter": ""
+    },
+    {
+      "check": "smoke",
+      "name": "stage wind_tunnel",
+      "passed": true,
+      "detail": "ok, exit 0, 2.25 min, 15 files written",
+      "chapter": ""
+    },
+    {
+      "check": "smoke",
+      "name": "stage ablations",
+      "passed": true,
+      "detail": "ok, exit 0, 0.69 min, 36 files written",
+      "chapter": ""
+    },
+    {
+      "check": "smoke",
+      "name": "stage explanations",
+      "passed": true,
+      "detail": "ok, exit 0, 0.63 min, 20 files written",
+      "chapter": ""
+    },
+    {
+      "check": "pytest",
+      "name": "pytest (full)",
+      "passed": true,
+      "detail": "248 passed, 2 warnings in 124.09s (0:02:04)",
+      "chapter": ""
+    }
+  ]
+}
