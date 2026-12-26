@@ -16,7 +16,7 @@ The report text and the viva slides are the rest of Milestone 6. They have not b
 | Experiment configs load through their own loaders | 15/15 |
 | Headline numbers quoted in the write-up match the curated result files | 163/163 claims (`configs/expected_results.yaml`) |
 | Numbers tagged in `PROJECT_GUIDE.md` match the claims they cite | 142 tagged numbers (at least 20 required) |
-| Git hygiene: no contact details, weights, pickles, caches or `docs/` files; no file over 3 MB; total at most 20 MB | 4/4 (487 files, 20.1 MB = 19.2 MiB, close to the 20 MiB limit; was 52.8 MB before this milestone) |
+| Git hygiene: no contact details, weights, pickles, caches or `docs/` files; no file over 3 MiB; total at most 30 MiB | 4/4 (461 files, 15.4 MiB; was 52.8 MB before this milestone and 19.2 MiB before the 26 Dec trim, which untracked the depth-blind calibration seed plots and the historical `explainability/before_fix/alerts.json` and raised the limit from 20 to 30 MiB for the planned runs) |
 | Smoke profile, run from a clean slate (outputs deleted first) | 8/8 stages, 12.2 min in total (9/9 smoke checks) |
 | Full pytest suite | 264 passed (2 min 15 s in the last run) |
 

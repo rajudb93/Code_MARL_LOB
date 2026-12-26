@@ -209,8 +209,8 @@ def test_check_hygiene_flags_artefacts_size_and_privacy(tmp_path):
     privacy = res["no personal or third-party contact details"]
     assert not privacy.passed and "leak.md" in privacy.detail and "d.md" in privacy.detail
     assert not res["no weights, policies, pickles, caches or docs/ files"].passed
-    assert not res["no file above 1 MB"].passed
-    assert res["tracked total at most 10 MB"].passed
+    assert not res["no file above 1 MiB"].passed
+    assert res["tracked total at most 10 MiB"].passed
     clean = check_hygiene(tmp_path, ["ok.md"], denylist_path=deny, max_mb=1.0, total_mb=10.0)
     assert all(r.passed for r in clean)
 

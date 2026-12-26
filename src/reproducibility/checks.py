@@ -294,7 +294,7 @@ def scan_text(text: str, denylist: list[str]) -> list[str]:
 
 
 def check_hygiene(root: Path = REPO_ROOT, files: list[str] | None = None, denylist_path: Path | None = None,
-                  max_mb: float = 3.0, total_mb: float = 20.0) -> list[CheckResult]:
+                  max_mb: float = 3.0, total_mb: float = 30.0) -> list[CheckResult]:
     files = candidate_files(root) if files is None else files
     denylist = load_denylist(denylist_path or root / "docs" / "privacy_denylist.txt")
     results = []
@@ -310,7 +310,7 @@ def check_hygiene(root: Path = REPO_ROOT, files: list[str] | None = None, denyli
         if path.suffix.lower() in FORBIDDEN_SUFFIXES or parts & FORBIDDEN_PARTS:
             artefacts.append(rel)
         if size > max_mb * 1024 * 1024:
-            big.append(f"{rel} ({size / 1e6:.1f} MB)")
+            big.append(f"{rel} ({size / 2**20:.1f} MiB)")
         if path.suffix.lower() in TEXT_SUFFIXES and size <= 20 * 1024 * 1024:
             try:
                 text = path.read_text(encoding="utf-8")
@@ -324,7 +324,7 @@ def check_hygiene(root: Path = REPO_ROOT, files: list[str] | None = None, denyli
                                                      f"local strings"))
     results.append(CheckResult("hygiene", "no weights, policies, pickles, caches or docs/ files", not artefacts,
                                "; ".join(artefacts[:20]) or "none"))
-    results.append(CheckResult("hygiene", f"no file above {max_mb:g} MB", not big, "; ".join(big) or "none"))
-    results.append(CheckResult("hygiene", f"tracked total at most {total_mb:g} MB", total <= total_mb * 1024 * 1024,
-                               f"{total / 1e6:.1f} MB in {len(files)} files"))
+    results.append(CheckResult("hygiene", f"no file above {max_mb:g} MiB", not big, "; ".join(big) or "none"))
+    results.append(CheckResult("hygiene", f"tracked total at most {total_mb:g} MiB", total <= total_mb * 1024 * 1024,
+                               f"{total / 2**20:.1f} MiB in {len(files)} files"))
     return results

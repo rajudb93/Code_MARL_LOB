@@ -1,7 +1,7 @@
 # Verification report (Milestone 6)
 
-Generated 2026-12-26T14:20:07 by `python -m src.experiments.verify_results`.
-Python 3.13.7 on Windows-11-10.0.26300-SP0; git commit 9b814fa844 (uncommitted changes).
+Generated 2026-12-26T15:15:17 by `python -m src.experiments.verify_results`.
+Python 3.13.7 on Windows-11-10.0.26300-SP0; git commit 5d992340a6 (uncommitted changes).
 
 | Check | Passed | Failed |
 |---|---|---|
@@ -212,10 +212,10 @@ Python 3.13.7 on Windows-11-10.0.26300-SP0; git commit 9b814fa844 (uncommitted c
 
 | Item | Chapter | Result | Detail |
 |---|---|---|---|
-| no personal or third-party contact details |  | pass | 487 files scanned, deny-list of 8 local strings |
+| no personal or third-party contact details |  | pass | 461 files scanned, deny-list of 8 local strings |
 | no weights, policies, pickles, caches or docs/ files |  | pass | none |
-| no file above 3 MB |  | pass | none |
-| tracked total at most 20 MB |  | pass | 20.1 MB in 487 files |
+| no file above 3 MiB |  | pass | none |
+| tracked total at most 30 MiB |  | pass | 15.4 MiB in 461 files |
 
 ## smoke
 
@@ -235,4 +235,4 @@ Python 3.13.7 on Windows-11-10.0.26300-SP0; git commit 9b814fa844 (uncommitted c
 
 | Item | Chapter | Result | Detail |
 |---|---|---|---|
-| pytest (full) |  | pass | 264 passed, 2 warnings in 135.18s (0:02:15) |
+| pytest (full) |  | pass | 264 passed, 2 warnings in 415.96s (0:06:55) |

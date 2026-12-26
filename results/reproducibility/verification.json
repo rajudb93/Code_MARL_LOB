@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-26T14:20:07",
+  "generated": "2026-12-26T15:15:17",
   "environment": {
     "python": "3.13.7",
     "executable": "python.exe",
@@ -20,10 +20,10 @@
       "pytest": "9.2.0"
     },
     "git": {
-      "commit": "9b814fa844cf97e3be34266fe547c63abee91088",
+      "commit": "5d992340a649c6a318f00a2ec90e1d3d9bed84c9",
       "branch": "main",
       "dirty": true,
-      "changed_files": 30
+      "changed_files": 34
     }
   },
   "passed": true,
@@ -1285,7 +1285,7 @@
       "check": "hygiene",
       "name": "no personal or third-party contact details",
       "passed": true,
-      "detail": "487 files scanned, deny-list of 8 local strings",
+      "detail": "461 files scanned, deny-list of 8 local strings",
       "chapter": ""
     },
     {
@@ -1297,16 +1297,16 @@
     },
     {
       "check": "hygiene",
-      "name": "no file above 3 MB",
+      "name": "no file above 3 MiB",
       "passed": true,
       "detail": "none",
       "chapter": ""
     },
     {
       "check": "hygiene",
-      "name": "tracked total at most 20 MB",
+      "name": "tracked total at most 30 MiB",
       "passed": true,
-      "detail": "20.1 MB in 487 files",
+      "detail": "15.4 MiB in 461 files",
       "chapter": ""
     },
     {
@@ -1376,7 +1376,7 @@
       "check": "pytest",
       "name": "pytest (full)",
       "passed": true,
-      "detail": "264 passed, 2 warnings in 135.18s (0:02:15)",
+      "detail": "264 passed, 2 warnings in 415.96s (0:06:55)",
       "chapter": ""
     }
   ]

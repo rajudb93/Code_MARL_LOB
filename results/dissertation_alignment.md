@@ -272,6 +272,6 @@ No reference has been added that was not either in the approved outline or a sta
 |---|---|
 | One-command runs | `scripts/reproduce.py --profile smoke` (all milestones, quick, about 15 min), `--profile full` (dissertation runs, about 10 h) and `--profile robustness` (H1 depth-blind, why bait pays, H2 replicates, about 4.5 h); profiles in `configs/reproduce.yaml` |
 | Run manifest | `results/reproducibility/<profile>/manifest.json`: git commit and dirty flag, Python and package versions, platform, per stage the command, config hashes, timings, exit code and output files with sha256 |
-| Verification | `scripts/verify.py` → `results/reproducibility/verification.md`: config loading, the quoted numbers in `configs/expected_results.yaml`, git hygiene (no contact details, weights, pickles, caches, `docs/`, or files above 3 MB) |
+| Verification | `scripts/verify.py` → `results/reproducibility/verification.md`: config loading, the quoted numbers in `configs/expected_results.yaml`, git hygiene (no contact details, weights, pickles, caches, `docs/`, files above 3 MiB, or more than 30 MiB in total) |
 | Exact environment | `requirements.txt` (minimum versions) and `requirements-lock.txt` (the tested versions) |
 | Determinism | Every stochastic component owns a seeded generator; same seed gives identical trades (tested); common random numbers pair comparisons |
