@@ -1,0 +1,6 @@
+# Robustness checks for H1 and H2: summary of finished runs (results/robustness/PREREGISTRATION.md).
+# Run: .venv/Scripts/python.exe -m src.experiments.robustness_report --config configs/robustness.yaml
+
+robustness:
+  root: results                                    # results tree to read; writes <root>/robustness/
+  check_b_runs: [v4_val_loss, v4_rep1, v4_rep2]    # pre-registered v4 first, then the two replicates

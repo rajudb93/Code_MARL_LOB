@@ -1,0 +1,127 @@
+simulation:
+  seed: 0
+  duration_s: 23400.0
+  warmup_s: 600.0
+  sample_interval_s: 1.0
+  record_events: true
+  vol_tau_short_s: 30.0
+  vol_tau_long_s: 900.0
+  rules:
+    tick_size: 1
+    min_resting_time_s: 0.0
+    cancel_fee: 0
+    cancel_limit: 0
+    cancel_limit_window_s: 60.0
+    size_reduction_counts: true
+    exempt_market_makers: false
+  oracle:
+    r_bar: 10000.0
+    kappa: 0.0001
+    sigma: 1.0
+    jump_rate: 0.002
+    jump_sigma: 5.0
+    hawkes_alpha: 0.0057
+    hawkes_beta: 0.006
+    subordinated_diffusion: true
+    grid_s: 0.1
+  noise:
+    count: 200
+    wake_mean_s: 20.0
+    market_order_prob: 0.2
+    inside_spread_prob: 0.1
+    limit_offset_mean_ticks: 3.0
+    size_median: 50.0
+    size_sigma: 0.8
+    max_size: 5000
+    order_lifetime_s: 60.0
+    attention_beta: 1.0
+  value:
+    count: 150
+    wake_mean_s: 8.0
+    obs_noise_sigma: 3.0
+    margin_ticks: 1
+    aggression_prob: 0.5
+    max_edge_ticks: 5
+    size_median: 100.0
+    size_sigma: 0.6
+    max_size: 5000
+    max_inventory: 5000
+    attention_beta: 2.0
+  momentum:
+    count: 10
+    wake_mean_s: 15.0
+    short_window: 5
+    long_window: 20
+    threshold: 0.0003
+    market_order_prob: 0.5
+    size_median: 50.0
+    size_sigma: 0.6
+    max_size: 5000
+    max_signal_multiple: 3.0
+    max_inventory: 1000
+    attention_beta: 1.0
+  market_maker:
+    count: 1
+    wake_mean_s: 1.0
+    num_levels: 3
+    level_spacing_ticks: 1
+    base_half_spread_ticks: 1.0
+    level_size: 20
+    max_inventory: 10000
+    inventory_skew_ticks: 3.0
+    vol_spread_sensitivity: 1.0
+    vol_size_sensitivity: 0.5
+    max_spread_multiple: 5.0
+    imbalance_levels: 5
+    imbalance_skew_ticks: 1.0
+  imbalance:
+    count: 20
+    wake_mean_s: 15.0
+    levels: 5
+    threshold: 0.3
+    market_order_prob: 0.5
+    size_median: 50.0
+    size_sigma: 0.6
+    max_size: 5000
+    max_signal_multiple: 2.0
+    max_inventory: 1000
+    attention_beta: 1.0
+spoof_mechanism:
+  run_name: spoof_mechanism_offsets
+  output_dir: results/robustness
+  seeds:
+  - 100
+  - 101
+  - 102
+  - 103
+  - 104
+  - 105
+  - 106
+  - 107
+  - 108
+  - 109
+  - 110
+  - 111
+  duration_s: 7200
+  workers: 1
+  markets:
+    calibrated: {}
+    depth_blind:
+      imbalance:
+        count: 0
+      market_maker:
+        imbalance_skew_ticks: 0.0
+  spoofer:
+    start_s: 600
+    period_s: 30
+    lead_s: 3
+    trade_size: 100
+    bait_levels: 3
+    bait_size: 1000
+    bait_offset_ticks: 1
+    use_bait: true
+    pull_by_reduction: false
+    bait_prob: 1.0
+  bait_offsets:
+  - 3
+  - 8

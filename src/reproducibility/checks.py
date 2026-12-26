@@ -7,6 +7,9 @@ Three independent checks, each returning a list of :class:`CheckResult`:
 - :func:`check_claims`: every headline number quoted in the write-up (``configs/expected_results.yaml``) is
   read back from the curated result files and compared with the quoted value. A claim names a file and either a
   JSON path, a CSV row filter + column, or a count over a JSON list.
+- :func:`check_documents`: every number in a document (for example ``PROJECT_GUIDE.md``) that is tagged with
+  an invisible marker ``<!--c:CLAIM_ID-->`` (optionally ``<!--c:CLAIM_ID*SCALE-->``, e.g. ``*0.01`` for cents
+  to dollars) must equal that claim's value from the result files, to the precision it is written with.
 - :func:`check_hygiene`: the files git would track (``git ls-files --cached --others --exclude-standard``) hold
   no e-mail addresses, phone numbers or strings from a local deny-list, no model weights, policies, pickles or
   caches, nothing from ``docs/``, and no file above the size limit. The deny-list file itself is git-ignored.
@@ -49,6 +52,8 @@ def _config_loaders() -> dict[str, Callable[[dict[str, Any]], Any]]:
     from src.evaluation.h2_evaluation import load_config as load_coevolution_config
     from src.experiments.ablations import load_config as load_ablation_config
     from src.experiments.explain_alerts import load_config as load_explain_config
+    from src.experiments.robustness_report import load_config as load_robustness_config
+    from src.experiments.spoof_mechanism import load_config as load_spoof_mechanism_config
     from src.experiments.wind_tunnel import load_config as load_wind_tunnel_config
     from src.simulator.config import from_dict
     from src.training.evasion_pilot import PilotConfig
@@ -76,6 +81,9 @@ def _config_loaders() -> dict[str, Callable[[dict[str, Any]], Any]]:
         "coevolution_v4.yaml": load_coevolution_config,
         "evasion_pilot.yaml": load_pilot,
         "wind_tunnel.yaml": load_wind_tunnel_config,
+        "spoof_mechanism.yaml": load_spoof_mechanism_config,
+        "spoof_mechanism_offsets.yaml": load_spoof_mechanism_config,
+        "robustness.yaml": load_robustness_config,
         "ablations.yaml": load_ablation_config,
         "explainability.yaml": load_explain_config,
         "reproduce.yaml": load_reproduce,
@@ -129,6 +137,9 @@ class Claim:
 def parse_claims(raw: dict[str, Any]) -> list[Claim]:
     claims = []
     allowed = {f.name for f in dataclasses.fields(Claim)}
+    unknown_top = set(raw) - {"claims", "documents"}
+    if unknown_top:
+        raise ValueError(f"unknown top-level keys {sorted(unknown_top)}")
     for d in raw.get("claims", []):
         unknown = set(d) - allowed
         if unknown:
@@ -195,6 +206,55 @@ def check_claims(claims: list[Claim], root: Path = REPO_ROOT) -> list[CheckResul
             ok = value == c.equals
             detail = f"{c.text}: quoted {c.equals}, file {value}"
         results.append(CheckResult("claims", c.id, bool(ok), detail, c.chapter))
+    return results
+
+
+# ------------------------------------------------------------------------------------------------- documents
+
+DOC_MARKER_RE = re.compile(
+    r"(?P<num>[-+]?\$?[\d,]*\.?\d+)(?P<pct>%?)\s*<!--c:(?P<id>[A-Za-z0-9_]+)(?:\*(?P<scale>[-+0-9.eE]+))?-->")
+
+
+def parse_quoted_number(text: str) -> tuple[float, float]:
+    """``"$1,151"`` -> (1151.0, 0.5); ``"+0.061"`` -> (0.061, 0.0005): the value and half a unit of its last digit."""
+    clean = text.replace("$", "").replace(",", "")
+    decimals = len(clean.split(".")[1]) if "." in clean else 0
+    return float(clean), 0.5 * 10 ** (-decimals) + 1e-9
+
+
+def check_documents(paths: list[str], claims: list[Claim], root: Path = REPO_ROOT,
+                    min_markers: int = 1) -> list[CheckResult]:
+    """Every tagged number in the documents matches its claim's value (see module docstring)."""
+    by_id = {c.id: c for c in claims}
+    results = []
+    for rel in paths:
+        path = root / rel
+        if not path.exists():
+            results.append(CheckResult("documents", rel, False, "document not found"))
+            continue
+        text = path.read_text(encoding="utf-8")
+        markers = list(DOC_MARKER_RE.finditer(text))
+        bad = []
+        for m in markers:
+            claim = by_id.get(m.group("id"))
+            if claim is None:
+                bad.append(f"{m.group(0)}: unknown claim id")
+                continue
+            try:
+                value = float(claim_value(claim, root)) * float(m.group("scale") or 1.0)
+            except Exception as exc:  # noqa: BLE001
+                bad.append(f"{m.group('id')}: {type(exc).__name__}: {exc}")
+                continue
+            if m.group("pct"):
+                value *= 100.0
+            quoted, tol = parse_quoted_number(m.group("num"))
+            if abs(quoted - value) > tol:
+                bad.append(f"{m.group('id')}: document says {m.group('num')}{m.group('pct')}, result file gives {value:.4g}")
+        ok = not bad and len(markers) >= min_markers
+        detail = "; ".join(bad) if bad else f"{len(markers)} tagged numbers match the result files"
+        if len(markers) < min_markers:
+            detail = f"only {len(markers)} tagged numbers (expected at least {min_markers})"
+        results.append(CheckResult("documents", rel, ok, detail))
     return results
 
 

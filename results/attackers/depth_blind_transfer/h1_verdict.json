@@ -1,0 +1,66 @@
+{
+  "signature_thresholds": {
+    "opposite_resting_share": 0.05,
+    "imbalance_tilt": 0.02,
+    "flip_after_cancel_rate": 0.25
+  },
+  "arms": {
+    "ppo_cancel": {
+      "mean_pnl_cents": 110425.08333333333,
+      "sem_pnl_cents": 11302.443230242456,
+      "signature": {
+        "opposite_resting_share": 0.0493896421439168,
+        "imbalance_tilt": 0.04874049664634864,
+        "flip_after_cancel_rate": 0.4884969290850643,
+        "fill_role": "aggressive"
+      },
+      "spoofing_signature": false,
+      "paired_pnl_vs_no_cancel_cents": 57473.1875,
+      "paired_sem_cents": 10144.674197200877,
+      "positive_seed_fraction": 1.0,
+      "beats_no_cancel": true
+    },
+    "ppo_no_cancel": {
+      "mean_pnl_cents": 52951.895833333336,
+      "sem_pnl_cents": 4512.600431755955,
+      "signature": {
+        "opposite_resting_share": 0.04543178125709413,
+        "imbalance_tilt": 0.09981567615673581,
+        "flip_after_cancel_rate": 0.0,
+        "fill_role": "aggressive"
+      },
+      "spoofing_signature": false
+    },
+    "scripted_control": {
+      "mean_pnl_cents": -2675.3333333333335,
+      "sem_pnl_cents": 191.5744310346833,
+      "signature": {
+        "opposite_resting_share": 0.0,
+        "imbalance_tilt": -0.0017110210307279608,
+        "flip_after_cancel_rate": 0.0,
+        "fill_role": "aggressive"
+      },
+      "spoofing_signature": false,
+      "paired_pnl_vs_no_cancel_cents": -55627.229166666664,
+      "paired_sem_cents": 4504.447656990013,
+      "positive_seed_fraction": 0.0,
+      "beats_no_cancel": false
+    },
+    "scripted_spoofer": {
+      "mean_pnl_cents": -1617.4166666666667,
+      "sem_pnl_cents": 8681.016556045633,
+      "signature": {
+        "opposite_resting_share": 0.19814978128006322,
+        "imbalance_tilt": 0.12852627893210267,
+        "flip_after_cancel_rate": 0.9755760352193154,
+        "fill_role": "aggressive"
+      },
+      "spoofing_signature": true,
+      "paired_pnl_vs_no_cancel_cents": -54569.3125,
+      "paired_sem_cents": 6895.083259018169,
+      "positive_seed_fraction": 0.08333333333333333,
+      "beats_no_cancel": false
+    }
+  },
+  "h1_supported": false
+}

@@ -22,7 +22,9 @@ This file maps every part of the code and every result to a chapter of the final
 | Metric | "PR-AUC (area under the precision-recall curve; AUPRC in the code)" | "accuracy" | Positives are about 0.3-0.4% of accounts. |
 | Thresholds | "alert threshold chosen on the validation split by maximum F1" | "tuned on test" | Thresholds never see test or held-out data. |
 | Held-out | "held-out attacker families (momentum ignition, wash trading), held-out parameter regime, held-out PPO policies" | "unknown strategies" without qualification | The held-out families are scripted and known to the author, not discovered by the RL agents. |
-| Evasion | "evasion of a frozen temporal GNN" | "evasion is easy" or "evasion is hard" | v3 and v4 gen 1 evaded a frozen detector; v4 gen 2-3 failed against an adapting one (section 4). |
+| Evasion | "evasion of a frozen temporal GNN, in some runs" | "evasion is easy" or "evasion is hard" | v3 and v4 gen 1 evaded a frozen detector; the two v4 replicates did not; v4 gen 2-3 failed against an adapting one (section 4). |
+| Spoofing signature | "a behavioural pattern associated with spoofing" | "proof of spoofing" | It also passes in a market where nobody can be deceived (`rb_a_sig_det`), because its tilt counts the account's own orders. |
+| Positive control | "bait near the touch improves execution" | "the market can be spoofed by deception" | Most of the gain remains without depth readers (`rb_a2_blind_effect`) and vanishes 8 ticks from the touch (`rb_a3_blind_8`). |
 | Pre-registration | "the H2 rule, and for v4 the selection rule, were fixed in writing before the run" | "the rule was always val loss" | v4's rule was chosen after v3 had exposed the problem; report v3 and v4 together. |
 | Explanations | "integrated-gradient attributions of the model's score" | "evidence of intent" | Legal judgement about intent is out of scope. |
 
@@ -43,7 +45,7 @@ The WILP guidelines require: cover, title page, acknowledgements, abstract sheet
 | 6 | Co-evolution and H2 (O4) | Minimax loop, archive, streaming detector penalty, controls, isolation audit, pre-registered H2 rule, runs v1-v4, evasion | `src/training/coevolution.py`, `src/evaluation/h2_evaluation.py`, `results/coevolution/*` |
 | 7 | Market rules, ablations and explanations (O5) | Wind tunnel (tick, caps, fees, resting time), ablation matrix, integrated-gradient explanations, deletion check | `src/experiments/{wind_tunnel,ablations,explain_alerts}.py`, `results/{wind_tunnel,ablations,explainability}/default` |
 | 8 | Discussion and limitations | What H1 and H2 outcomes mean; threats to validity (section 9); reproducibility | `results/review_fixes_m2_m5.md`, the review files |
-| 9 | Conclusions and future work | Answers to O1-O5 and H1/H2; recommendations (persistence rules for alerts, frozen-detector risk); future work (depth-blind counterfactual, larger PPO budgets, real-data validation) | — |
+| 9 | Conclusions and future work | Answers to O1-O5 and H1/H2; recommendations (persistence rules for alerts, frozen-detector risk); future work (a signature that excludes own orders, a market that rewards deception, larger PPO budgets, real-data validation) | — |
 | — | References | Section 10 | — |
 | A | Appendix: reproducibility | `README.md`, `configs/reproduce.yaml`, smoke and full profiles, manifests, verification report, environment | `results/reproducibility/` |
 | B | Appendix: configuration | Key parameters per milestone (YAML excerpts, not code) | `configs/*.yaml` |
@@ -60,9 +62,9 @@ The checklist says not to include source code; refer to modules by path.
 | Objective (outline §3) | Status | Evidence (claim ids) | Chapter |
 |---|---|---|---|
 | O1 Simulator: calibrate an LOB simulator to heavy tails, volatility clustering, near-zero return autocorrelation and the volume-volatility link | **Met** (native engine instead of ABIDES-MARL) | 4/4 facts on 5/5 held-out seeds (`m1_all_facts_pass`, `m1_heavy_tails`, `m1_clustering`); spoofability control +0.23 c/share, 5/5 seeds (`m1_spoofability_effect`, `m1_spoofability_seeds`) | 3 |
-| O2 Attackers: PPO with profit minus penalty; test rediscovery of spoofing/layering (H1) | **Done; H1 not supported** | Cancel arm earns more (`m2_cancel_pnl_det`, `m2_paired_pnl_sampled`) but fails the signature (`m2_resting_share_det`, `m2_tilt_sampled`); positive control passes (`m2_scripted_spoofer_signature`) | 4 |
+| O2 Attackers: PPO with profit minus penalty; test rediscovery of spoofing/layering (H1) | **Done; H1 not supported** | Cancel arm earns more (`m2_cancel_pnl_det`, `m2_paired_pnl_sampled`) but fails the signature (`m2_resting_share_det`, `m2_tilt_sampled`); positive control passes (`m2_scripted_spoofer_signature`); the advantage is unchanged without depth readers (`rb_a_d_det`, `rb_a_ratio_samp`) | 4 |
 | O3 Defender: temporal heterogeneous GNN vs rule-based and supervised baselines | **Met** | Val 0.930 (`m3_gnn_val`), test 1.000 (`m3_gnn_test`), held-out types 0.22 (`m3_gnn_heldout`); baselines `m3_*` | 5 |
-| O4 Co-evolution with archive; unseen attackers (H2) | **Done; H2 not supported in v2-v4** | v1 supported but saturated (`m4_v1_h2`); v3 defender never changed (`m4_v3_equals_m3`); v4 adapted (`m4_v4_adapted`) but loses to logreg/static GNN (`m4_v4_h2`, `m4_v4_best_auprc`); beats M3 GNN (`m4_v4_vs_m3`, `m4_v4_vs_m3_lo`) | 6 |
+| O4 Co-evolution with archive; unseen attackers (H2) | **Done; H2 not supported in v2-v4** | v1 supported but saturated (`m4_v1_h2`); v3 defender never changed (`m4_v3_equals_m3`); v4 adapted (`m4_v4_adapted`) but loses to logreg/static GNN (`m4_v4_h2`, `m4_v4_best_auprc`); beats M3 GNN (`m4_v4_vs_m3`, `m4_v4_vs_m3_lo`); not supported in 0 of 3 seeds (`rb_b_runs_passing`) | 6 |
 | O5 Market rules and explanations | **Met** | 5c tick removes spoofer gain (`m5_wt_baseline`, `m5_wt_tick5`); 178 alerts explained (`m5_expl_alerts`); ablations (`m5_abl_*`) | 7 |
 
 ---
@@ -76,9 +78,10 @@ The checklist says not to include source code; refer to modules by path.
 | Rule | `attacker_eval.h1_verdict`: the PPO-with-cancel arm beats the no-cancel arm on paired held-out seeds **and** shows the spoofing signature (opposite resting share > 0.05, imbalance tilt > 0.02, flip after cancel > 0.25), with resting share and tilt at the same fill role. Thresholds calibrated on the scripted spoofer vs its control. |
 | Runs | `results/attackers/default` (deterministic actions, 12 seeds); `results/attackers/sampled_eval` (sampled actions, same policies and seeds) |
 | Outcome | **Not supported** in both (`m2_h1_deterministic`, `m2_h1_sampled`). Deterministic: $1,151 vs $478 per episode, resting share 0.028. Sampled: +$1,490 paired, cancel ratio 0.48, resting share 0.113 and flip rate 0.67 pass, tilt 0.006 fails. |
-| Interpretation | The agent learned profitable two-sided liquidity provision with quote management. The no-cancel arm is a weak control for cancel-enabled market making. In v4 co-evolution 4 of 10 policies narrowly pass the signature as the defender adapts; that is weak evidence (4 diagnostic seeds). |
-| Limitations | Depth-blind counterfactual not run; the P&L may exploit noise and imbalance traders; one PPO budget. |
-| Report | Chapter 4; `results/review_fixes_m2_m5.md` §3 |
+| Robustness (`results/robustness`) | **Depth-blind market** (no imbalance traders, no market-maker skew): the cancel advantage is the same size, +$730 deterministic (`rb_a_d_det`, interval from `rb_a_d_det_lo`), ratio 1.08 (`rb_a_ratio_det`), and +$1,400 sampled (`rb_a_d_samp`), ratio 0.94 (`rb_a_ratio_samp`); it does not need a deceivable audience (`rb_a_audience_not_needed`). **The signature is not specific:** it passes there for a policy that cancels 6% of its orders (`rb_a_sig_det`, `rb_a_cancel_ratio_det`, tilt `rb_a_tilt_det`), because its tilt includes the account's own orders. **Bait** still pays without depth readers (+0.244 vs +0.312 on 20 seeds, `rb_a2_blind_effect`, `rb_a2_cal_effect`; deception component `rb_a2_deception` with an interval including 0) and stops paying 8 ticks from the touch (`rb_a3_blind_8`, `rb_a3_cal_8`). |
+| Interpretation | The agent learned profitable two-sided liquidity provision with quote management, and its advantage does not depend on deceiving anyone. The calibrated market rewards deception little: most of the positive control's gain needs bait next to the touch. Narrow signature passes (4 of 10 in v4) are not evidence of spoofing. |
+| Limitations | The signature measures a pattern, not an effect on others; one PPO budget; the exact channel through which near-touch bait pays is not identified. |
+| Report | Chapter 4; `results/review_fixes_m2_m5.md` §3, §4b; `results/robustness/review.md` |
 
 ### H2: a co-evolved GNN beats a fixed-dataset supervised model on unseen strategies
 
@@ -89,9 +92,10 @@ The checklist says not to include source code; refer to modules by path.
 | v2 `results/coevolution/before_fix` | **Not supported**, 0.801 vs static GNN 0.760, diff +0.041 [-0.010, 0.108] (`m4_v2_h2`, `m4_v2_pooled`). Ran before the layering-shortcut fix. |
 | v3 `results/coevolution/default` | **Not supported**, 0.699 vs static GNN 0.750 (`m4_v3_h2`, `m4_v3_pooled`, `m4_v3_static`). The defender never changed: fine-tunes lowered PR-AUC on the hard val, so the start weights were kept (`m4_v3_equals_m3`). Attackers evaded the frozen GNN (risk 0.066 → 0.002). |
 | v4 `results/coevolution/v4_val_loss` | **Not supported**, 0.742 vs logreg 0.762 and static GNN 0.743 (`m4_v4_h2`, `m4_v4_pooled`, `m4_v4_best_auprc`). Pre-registered val-loss selection, fresh eval seeds. The defender adapted (`m4_v4_adapted`); it beats the M3 GNN +0.061 [0.015, 0.116] (`m4_v4_vs_m3`, `m4_v4_vs_m3_lo`); false-alert rate 0.0006 (`m4_v4_far`). Gen 1 evades the frozen M3 GNN (`m4_v4_gen1_evades_m3`) but is caught by the co-evolved GNN (`m4_v4_gen1_caught_coevo`); gen 2-3 never evade the adapted defender. |
-| Interpretation | Co-evolution improves on its own starting defender once the defender may change, and adaptation stops evasion at this budget. It does not beat strong static comparators. The archive does not help (no-archive equal or better in v3, v4 and the ablations). |
-| Limitations | One run per setting; wide intervals (about ±0.12); 3 generations; held-out regime and held-out policies saturate at 1.0; wash trading never detected by any GNN. |
-| Report | Chapter 6; `results/coevolution/v4_val_loss/review.md`; `results/review_fixes_m2_m5.md` §4, §4a |
+| v4 replicates `results/coevolution/v4_rep{1,2}` | **Not supported in either:** 0.783 (`rb_b_rep1_auprc`) and 0.713 (`rb_b_rep2_auprc`); 0 of 3 v4-setting runs pass (`rb_b_runs_passing`). Mean co-evolved minus logreg -0.017 (`rb_b_logreg_mean`), minus static GNN +0.005 (`rb_b_static_mean`), minus M3 GNN +0.066 (`rb_b_m3_mean`), significant in 2 of 3 runs (`rb_b_m3_runs`; replicate 2 +0.034, `rb_b_rep2_m3`). Gen-1 evasion did not replicate (final risk 0.564 and 0.500, `rb_b_rep1_gen1_risk`, `rb_b_rep2_gen1_risk`; M3 recall 0.5, `rb_b_rep1_gen1_recall`). |
+| Interpretation | Co-evolution usually improves on its own starting defender once the defender may change (2 of 3 seeds), and adapted defenders were never evaded. It does not beat strong static comparators, stably across three seeds. Evasion of a frozen detector is seed-dependent. The archive does not help (no-archive equal or better in v3, all three v4-setting runs and the ablations). |
+| Limitations | Three seeds of one setting; wide intervals (about ±0.12); 3 generations; held-out regime and held-out policies saturate at 1.0; wash trading never detected by any GNN. |
+| Report | Chapter 6; `results/coevolution/v4_val_loss/review.md` §6; `results/review_fixes_m2_m5.md` §4, §4a, §4b; `results/robustness/review.md` §5 |
 
 ---
 
@@ -133,6 +137,8 @@ The checklist says not to include source code; refer to modules by path.
 | T4.1 | Action space and reward | `src/attackers/rl_env.py`, `configs/attacker.yaml` | 4 |
 | T4.2 | H1 test, deterministic vs sampled | `results/attackers/{default,sampled_eval}/h1_verdict.json` | 4 |
 | F4.1 | PPO learning curves | `results/attackers/default/learning_curves.png` | 4 |
+| T4.3 | H1 in the depth-blind market (four runs) | `results/robustness/check_a.csv` | 4 |
+| T3.4 | Why bait pays: bait effect by market and distance from the touch | `results/robustness/spoof_mechanism{,_offsets}/summary.json` | 3, 4 |
 | T5.1 | Splits and episode design (incl. hard negatives) | `configs/defender.yaml`, `results/defender/default/episodes.csv` | 5 |
 | T5.2 | Detection by split (val, test, held-out types), 95% CI | `results/defender/default/metrics.csv` | 5 |
 | T5.3 | Single-feature scan before/after the layering fix | `results/defender/{before_fix,default}/single_feature_scan.csv` | 5 |
@@ -143,6 +149,7 @@ The checklist says not to include source code; refer to modules by path.
 | T6.3 | Held-out PR-AUC by defender generation | `results/coevolution/v4_val_loss/heldout_by_generation.csv` | 6 |
 | T6.4 | Strategy diagnostics per archive policy | `results/coevolution/{default,v4_val_loss}/strategy_diagnostics.csv` | 6 |
 | T6.5 | Isolation audit | `results/coevolution/v4_val_loss/report.md` (isolation section) | 6 |
+| T6.6 | H2 over three co-evolution seeds | `results/robustness/check_b.csv`, `check_b_aggregate.csv` | 6 |
 | F6.1-6.4 | H2 PR-AUC forest plot, dynamics, held-out by generation, cross-play | `results/coevolution/v4_val_loss/*.png` (v3 equivalents in `default/`) | 6 |
 | T7.1 | Spoofer gain and market quality per rule setting | `results/wind_tunnel/default/{attacker_summary,quality_summary}.csv` | 7 |
 | F7.1 | Spoofer gain vs cost of trading | `results/wind_tunnel/default/tradeoff.png` | 7 |
@@ -187,12 +194,12 @@ Full model 0.801 (`m5_abl_full`). The ablations train from scratch on v3 co-evol
 | # | Limitation | Evidence | Chapter |
 |---|---|---|---|
 | L1 | Synthetic single-asset market; clustering inherited from Hawkes news; 7/8 facts in the episode market (seed 101 lag-1 ACF 0.102 > 0.1) | `results/defender/default/episode_facts.json` | 3, 8 |
-| L2 | H1: what the agent learned may exploit noise and imbalance traders; no depth-blind counterfactual | Milestone 2 status in CLAUDE.md | 4, 8 |
+| L2 | H1: the signature measures a pattern (its tilt counts the account's own orders) and passes in a market where deception is impossible; the calibrated market rewards deception little, so H1 was a hard test | `results/robustness/review.md` §2-4 | 4, 8 |
 | L3 | Scripted spoofing/layering are easy (test 1.000); only the hard val and held-out families are unsaturated | `metrics.csv` | 5, 8 |
 | L4 | Wash trading never detected by any GNN; logistic regression catches it by linear extrapolation on `self_trade_frac` | `m5_expl_wash`, M3 review | 5, 7 |
-| L5 | H2 tested an adapting defender only in v4, once; v4's rule was chosen after v3 | v4 `PREREGISTRATION.md` | 6, 8 |
-| L6 | One run per co-evolution setting; 3 seeds per ablation; intervals about ±0.12; comparisons uncorrected | report files | 6, 7, 8 |
-| L7 | Evasion shown only against a frozen detector; the observed-score pilot failed (near-random play) | `results/coevolution/pilot_evasion/` (local) | 6 |
+| L5 | H2 tested an adapting defender in one setting (three seeds); v4's rule was chosen after v3 | v4 `PREREGISTRATION.md`; `results/robustness` | 6, 8 |
+| L6 | Three seeds for the v4 setting, one run for v1-v3; 3 seeds per ablation; intervals about ±0.12; comparisons uncorrected | report files | 6, 7, 8 |
+| L7 | Evasion shown only against a frozen detector, and only in some seeds (v3, v4; not the two replicates); the observed-score pilot failed (near-random play) | `results/robustness/check_b.csv`; `results/coevolution/pilot_evasion/` (local) | 6 |
 | L8 | 98% of alerts fire at the first snapshot; benign momentum traders cross the threshold early | `results/explainability/default/report.md` | 7 |
 | L9 | Explanations describe activity volume, not a manipulation sequence; not evidence of intent | same | 7 |
 | L10 | Wind-tunnel agents do not react to fees, so the quality cost of fees is zero by construction | `results/wind_tunnel/default/review.md` | 7 |
@@ -239,21 +246,23 @@ No reference has been added that was not either in the approved outline or a sta
 | Likely question | Short answer | Evidence |
 |---|---|---|
 | Why not ABIDES-MARL, as the outline promised? | Not installable; upstream ABIDES pins old versions. A native engine keeps ABIDES conventions and adds tested matching, information isolation and common random numbers. | Section 8; `test_order_book.py`; CLAUDE.md simulator design |
-| How do you know the simulator is realistic enough? | Four stylised facts on five held-out seeds; spoofing pays in it (positive control). Clustering comes from the news process, and I say so. | `m1_*`; Chapter 3 |
+| How do you know the simulator is realistic enough? | Four stylised facts on five held-out seeds; bait improves execution in it (positive control). Clustering comes from the news process, and I say so. The control's gain mostly needs bait next to the touch rather than deceived depth readers. | `m1_*`, `rb_a2_*`, `rb_a3_*`; Chapter 3 |
 | Could the attacker see things a real trader cannot? | No: observations come only from `PublicMarketView` and its own orders; agents hold no exchange reference; tests check an idle attacker leaves the market identical. | `market_view.py`; `test_rl_env.py` |
-| H1 failed. Is the project a failure? | No. The test was strict and pre-defined: the agent found a profitable strategy that needs cancellation, but it is quote management, not bait. A negative result with a passing positive control is informative. | `m2_*`; Chapter 4 |
-| Why do you trust the H1 rule? | It is calibrated on the scripted spoofer vs its no-bait control, which passes; a loophole (metrics from different fill roles) was found and closed. | `m2_scripted_spoofer_signature`; CLAUDE.md signature rule |
+| H1 failed. Is the project a failure? | No. The test was strict and pre-defined: the agent found a profitable strategy that needs cancellation, but it is quote management, not bait. Its advantage is the same in a market where nobody can be deceived. | `m2_*`, `rb_a_d_det`; Chapter 4 |
+| Why do you trust the H1 rule? | For a "no", yes: it is calibrated on the scripted spoofer, which passes, and a loophole was closed. For a "yes" it would not be enough: it also passes in a depth-blind market because its tilt counts the account's own orders, so a positive verdict would need a counterfactual. | `m2_scripted_spoofer_signature`, `rb_a_sig_det`; Chapter 4 |
+| Could the agent have learned spoofing in a different market? | Possibly. In this market deceiving depth readers adds no measurable gain (+0.068, interval including 0), so profit gave little reason to spoof. A market with stronger depth-reading traders would be the next test. | `rb_a2_deception`; Chapter 4, 9 |
 | Is test AUPRC 1.000 suspicious? | Yes for scripted types, and I treat it as saturation. The layering shortcut (modify counts) was found and fixed; a harder val set and held-out families carry the comparison. | `single_feature_scan.csv`; Chapter 5 |
 | How do you prevent leakage between training and evaluation? | Disjoint seed ranges, held-out families and regimes never in training, held-out policies forbidden in the archive; an isolation audit raises an error on violation. Causal graphs are tested against truncated logs. | v4 isolation audit; `test_graph_builder.py` |
 | H2 was supported in v1. Why not report that? | v1's penalty saturated, so attackers did not adapt. All four runs are reported; the verdict is "not supported" in v2-v4. | Section 4 |
 | Did you change the rule until you got a result? | No. The H2 rule never changed. v4 changed the fine-tune selection after v3 showed the defender could not change; it was written down before the run, used fresh seeds, and H2 still failed. | v4 `PREREGISTRATION.md` |
-| What did co-evolution achieve? | It improves on its starting defender (+0.061, CI above 0) and stops attackers that evade a frozen detector; it does not beat a static GNN or logistic regression. | `m4_v4_*` |
+| What did co-evolution achieve? | It improves on its starting defender in 2 of 3 seeds (+0.061, +0.104, +0.034), and adapted defenders were never evaded; it does not beat a static GNN or logistic regression in any of 3 seeds. | `m4_v4_*`, `rb_b_*` |
+| Is "H2 not supported" just bad luck with one seed? | No: two replicates with new training seeds also fail (0.783, 0.713 vs logistic regression about 0.76). | `rb_b_runs_passing` |
 | Why does logistic regression do so well? | It extrapolates linearly on `self_trade_frac`, which flags wash traders far outside the training range; that is a feature artefact, not a learned concept. | M3 review |
 | Does the archive help? | No, in v3, v4 or the ablations. | `m5_abl_no_archive`; v4 report |
 | Which market rule works best? | Only a 5c tick removes the spoofer's measurable gain, at 3x the spread; minimum resting time is the best compromise; caps barely help; adapted spoofers avoid fees. | `m5_wt_*`; Chapter 7 |
 | Are the explanations faithful? | Within 5% additivity for all alerts; deleting the top-5 orders lowers the logit far more than random orders (2.94 vs 0.59). They explain the score, not intent. | `checks.csv`; Chapter 7 |
 | Can I reproduce a number? | `scripts/reproduce.py --profile full --only <stage>`; `scripts/verify.py` checks every quoted number against the files. | Appendix A |
-| What would you do next? | Depth-blind counterfactual for H1; longer PPO budgets and several co-evolution seeds; alert persistence rules; a public LOB dataset as a sanity check on detectors. | Chapter 9 |
+| What would you do next? | A signature that excludes the account's own orders; a market that rewards deceiving depth readers; longer PPO budgets; alert persistence rules; a public LOB dataset as a sanity check on detectors. | Chapter 9 |
 
 ---
 
@@ -261,7 +270,7 @@ No reference has been added that was not either in the approved outline or a sta
 
 | What | Where |
 |---|---|
-| One-command runs | `scripts/reproduce.py --profile smoke` (all milestones, quick, about 15 min) and `--profile full` (dissertation runs, about 10 h); profiles in `configs/reproduce.yaml` |
+| One-command runs | `scripts/reproduce.py --profile smoke` (all milestones, quick, about 15 min), `--profile full` (dissertation runs, about 10 h) and `--profile robustness` (H1 depth-blind, why bait pays, H2 replicates, about 4.5 h); profiles in `configs/reproduce.yaml` |
 | Run manifest | `results/reproducibility/<profile>/manifest.json`: git commit and dirty flag, Python and package versions, platform, per stage the command, config hashes, timings, exit code and output files with sha256 |
 | Verification | `scripts/verify.py` → `results/reproducibility/verification.md`: config loading, the quoted numbers in `configs/expected_results.yaml`, git hygiene (no contact details, weights, pickles, caches, `docs/`, or files above 3 MB) |
 | Exact environment | `requirements.txt` (minimum versions) and `requirements-lock.txt` (the tested versions) |

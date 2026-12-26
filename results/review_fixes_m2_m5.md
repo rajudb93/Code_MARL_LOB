@@ -6,6 +6,7 @@ Detailed reviews:
 - Milestone 3: `results/defender/default/review.md`
 - Milestone 4: `results/coevolution/default/review.md` (v3) and `results/coevolution/v4_val_loss/review.md` (v4, pre-registered rerun)
 - Milestone 5: `results/wind_tunnel/default/review.md`, section 0
+- Robustness checks for H1 and H2 (26 Dec 2026): `results/robustness/review.md` (section 4b below)
 
 Old results are kept unchanged in `results/{defender,coevolution,ablations,explainability}/before_fix/`.
 
@@ -25,6 +26,9 @@ Old results are kept unchanged in `results/{defender,coevolution,ablations,expla
   the frozen Milestone 3 GNN again, but generations 2-3 fail against the adapted defender (risk 1.0), and the best
   response to the final defender is caught by every GNN.
 - **The layering shortcut is fixed**, and validation is no longer saturated.
+- **Robustness (26 Dec, section 4b).** H1: the cancel advantage is unchanged in a market where nobody reads depth,
+  which supports "quote management, not spoofing"; the spoofing signature also fires there, so it is not specific.
+  H2: not supported in all three v4-setting runs (0.742, 0.783, 0.713). The generation-1 evasion did not replicate.
 
 ## 2. Before / after
 
@@ -155,11 +159,29 @@ change, and adaptation stops the attackers that evaded the frozen GNN. But it do
    with 2. Results don't depend on worker count.
 6. **Cosmetic figure fix.** Alert figures whose account has no orders in the window now say so instead of showing an empty panel.
 
+## 4b. Robustness checks for H1 and H2 (26 Dec 2026)
+
+Pre-registered in `results/robustness/PREREGISTRATION.md` (addenda A2 and A3 written after the result that prompted
+them, before their own runs); review in `results/robustness/review.md`. The H1 and H2 rules are unchanged.
+
+- **H1, depth-blind market** (no imbalance traders, no market-maker imbalance skew). The cancel advantage stays the
+  same size: +$730 vs +$673 deterministic, +$1,400 vs +$1,490 sampled. It does not depend on deceiving depth readers.
+- **The spoofing signature is not specific.** It passes in 2 of 4 depth-blind runs, where nobody can be deceived,
+  because the imbalance tilt counts the account's own resting orders. The calibrated-market verdict is unaffected,
+  but a "yes" from the signature alone would not have shown spoofing.
+- **Why bait pays.** Without depth readers bait still improves execution (+0.244 c/share on 20 seeds vs +0.312
+  calibrated; deception component +0.068 [-0.034, +0.169]). Bait 8 ticks behind the touch has no effect in either
+  market. So the Milestone 1 positive control mostly measures bait sitting next to the touch, not deception.
+- **H2 over three co-evolution seeds:** not supported in any (0.742, 0.783, 0.713 against logistic regression about
+  0.76). The gain over the starting M3 GNN is significant in 2 of 3. The archive still shows no benefit.
+- **Evasion is seed-dependent.** v4 generation 1 evaded the frozen M3 GNN (risk 0.066); in both replicates it did not
+  (risk 0.56 and 0.50, M3 recall 0.5).
+
 ## 6. Remaining limitations
 
-1. **H2 tested an adapting defender only in v4, and once.** In v3 the defender never changed. v4 fixed that with a
-   pre-registered validation-loss rule, but the rule was chosen after v3 had shown the problem. It is one run with wide
-   intervals (about ±0.12), so v3 and v4 must be reported together.
+1. **H2 with an adapting defender: three runs of one setting.** In v3 the defender never changed. v4 fixed that with a
+   pre-registered validation-loss rule, chosen after v3 had shown the problem. Two replicates with new training seeds
+   (section 4b) give the same verdict; intervals stay wide (about ±0.12), and the seed moves the result by about ±0.035.
 2. **Seen attacker types are easy** (test AUPRC 1.000), and the held-out regime is too easy (1.000). Only the hard
    validation set and the held-out families are unsaturated.
 3. **Wash trading is never learned.** Recall is 0 for every GNN, GBM and ablation variant. Logistic regression's
@@ -173,9 +195,12 @@ change, and adaptation stops the attackers that evaded the frozen GNN. But it do
 6. **Statistical power.** One run per Milestone 4 setting, 3 training seeds per ablation, wide held-out intervals
    (55 positives). The ablation bootstrap covers episodes, not training seeds, and comparisons are uncorrected.
 7. **Evasion pilot.** The earlier pilot with an observed score failed. The v3 evasion happened against a frozen
-   detector. In v4 two PPO generations (100k steps each) failed to evade an adapting one. Claim only that evasion
-   succeeded against a frozen temporal GNN and failed against an adapting one at this budget. Do not claim that
-   evasion is hard in general.
+   detector. In v4 two PPO generations (100k steps each) failed to evade an adapting one. In the two v4 replicates
+   even generation 1 failed to evade the frozen GNN. Claim only that evasion of a frozen temporal GNN happened in some
+   runs (v3, v4) and failed against an adapting one at this budget. Do not claim that evasion is hard in general.
+9. **The H1 signature is a pattern, not an effect.** Its imbalance tilt includes the account's own orders, and it
+   passes in a market where deception is impossible. A stricter test would exclude own orders or require a
+   counterfactual like the depth-blind market. The Milestone 1 positive control mostly measures bait near the touch.
 8. **Simulator.** The episode market passes 7 of 8 stylised-fact checks (seed 101 lag-1 ACF 0.102, limit 0.1).
    Volatility clustering is inherited from the Hawkes news process. Agents don't react to fees in the wind tunnel.
 

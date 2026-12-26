@@ -152,3 +152,109 @@ reproduce:
           args: [--workers, "2"]
           requires: [results/coevolution/default/defenders.json]
           outputs: [results/explainability/default]
+
+    robustness:
+      description: "robustness checks for H1 (depth-blind market) and H2 (two v4 replicates); see results/robustness/PREREGISTRATION.md"
+      run_name: robustness
+      expected_minutes: 290
+      stages:
+        - name: calibration_depth_blind
+          description: "Check A: stylised facts and spoofability with no depth-reading traders (~8 min)"
+          module: run_calibration
+          config: configs/calibration.yaml
+          args: [--workers, "2", --run-name, depth_blind]
+          overrides:
+            simulation: {imbalance: {count: 0}, market_maker: {imbalance_skew_ticks: 0.0}}
+          outputs: [results/calibration/depth_blind]
+        - name: attackers_depth_blind
+          description: "Check A: both PPO arms retrained in the depth-blind market, H1 deterministic (~80 min)"
+          module: run_attacker_experiment
+          config: configs/attacker.yaml
+          overrides:
+            simulation: {imbalance: {count: 0}, market_maker: {imbalance_skew_ticks: 0.0}}
+            attacker: {run_name: depth_blind}
+          requires: [results/defender/default/detectors.pkl]
+          outputs: [results/attackers/depth_blind]
+        - name: attackers_depth_blind_sampled
+          description: "Check A: the depth-blind policies with sampled actions (~6 min)"
+          module: run_attacker_experiment
+          config: configs/attacker_sampled.yaml
+          args: [--stage, eval]
+          overrides:
+            simulation: {imbalance: {count: 0}, market_maker: {imbalance_skew_ticks: 0.0}}
+            attacker: {run_name: depth_blind_sampled, policy_dir: results/attackers/depth_blind/policies}
+          requires: [results/attackers/depth_blind/policies/ppo_cancel_seed0.zip]
+          outputs: [results/attackers/depth_blind_sampled]
+        - name: attackers_depth_blind_transfer
+          description: "Check A (secondary): the Milestone 2 policies in the depth-blind market, deterministic (~6 min)"
+          module: run_attacker_experiment
+          config: configs/attacker.yaml
+          args: [--stage, eval]
+          overrides:
+            simulation: {imbalance: {count: 0}, market_maker: {imbalance_skew_ticks: 0.0}}
+            attacker: {run_name: depth_blind_transfer, policy_dir: results/attackers/default/policies}
+          requires: [results/attackers/default/policies/ppo_cancel_seed0.zip]
+          outputs: [results/attackers/depth_blind_transfer]
+        - name: attackers_depth_blind_transfer_sampled
+          description: "Check A (secondary): the Milestone 2 policies in the depth-blind market, sampled (~6 min)"
+          module: run_attacker_experiment
+          config: configs/attacker_sampled.yaml
+          args: [--stage, eval]
+          overrides:
+            simulation: {imbalance: {count: 0}, market_maker: {imbalance_skew_ticks: 0.0}}
+            attacker: {run_name: depth_blind_transfer_sampled}
+          requires: [results/attackers/default/policies/ppo_cancel_seed0.zip]
+          outputs: [results/attackers/depth_blind_transfer_sampled]
+        - name: coevolution_v4_rep1
+          description: "Check B: v4 replicate 1, new training seeds, same H2 eval seeds (~1.5 h)"
+          module: run_coevolution
+          config: configs/coevolution_v4.yaml
+          args: [--workers, "2"]
+          overrides:
+            coevolution:
+              run_name: v4_rep1
+              attacker_seed_start: 2000
+              archive_seed: 1
+              env: {market_seeds: [111000, 111001, 111002, 111003, 111004, 111005, 111006, 111007, 111008, 111009, 111010, 111011, 111012, 111013, 111014, 111015, 111016, 111017, 111018, 111019, 111020, 111021, 111022, 111023, 111024, 111025, 111026, 111027, 111028, 111029, 111030, 111031, 111032, 111033, 111034, 111035, 111036, 111037, 111038, 111039, 111040, 111041, 111042, 111043, 111044, 111045, 111046, 111047, 111048, 111049]}
+              episodes: {train_seed_start: 51000, val_seed_start: 56000}
+              finetune: {seed: 1}
+              gbm: {seed: 1}
+              best_response: {seed: 901}
+          requires: [results/attackers/default/policies/ppo_cancel_seed1.zip, results/defender/default/gnn.pt]
+          outputs: [results/coevolution/v4_rep1]
+        - name: coevolution_v4_rep2
+          description: "Check B: v4 replicate 2, new training seeds, same H2 eval seeds (~1.5 h)"
+          module: run_coevolution
+          config: configs/coevolution_v4.yaml
+          args: [--workers, "2"]
+          overrides:
+            coevolution:
+              run_name: v4_rep2
+              attacker_seed_start: 3000
+              archive_seed: 2
+              env: {market_seeds: [112000, 112001, 112002, 112003, 112004, 112005, 112006, 112007, 112008, 112009, 112010, 112011, 112012, 112013, 112014, 112015, 112016, 112017, 112018, 112019, 112020, 112021, 112022, 112023, 112024, 112025, 112026, 112027, 112028, 112029, 112030, 112031, 112032, 112033, 112034, 112035, 112036, 112037, 112038, 112039, 112040, 112041, 112042, 112043, 112044, 112045, 112046, 112047, 112048, 112049]}
+              episodes: {train_seed_start: 52000, val_seed_start: 57000}
+              finetune: {seed: 2}
+              gbm: {seed: 2}
+              best_response: {seed: 902}
+          requires: [results/attackers/default/policies/ppo_cancel_seed1.zip, results/defender/default/gnn.pt]
+          outputs: [results/coevolution/v4_rep2]
+        - name: spoof_mechanism
+          description: "Addendum A2: why bait pays with no depth readers; spoofer vs control, 20 seeds x 2 markets (~25 min)"
+          module: spoof_mechanism
+          config: configs/spoof_mechanism.yaml
+          args: [--workers, "2"]
+          outputs: [results/robustness/spoof_mechanism]
+        - name: spoof_mechanism_offsets
+          description: "Addendum A3: bait 3 and 8 ticks behind the touch, 12 seeds x 2 markets (~25 min)"
+          module: spoof_mechanism
+          config: configs/spoof_mechanism_offsets.yaml
+          args: [--workers, "2"]
+          outputs: [results/robustness/spoof_mechanism_offsets]
+        - name: robustness_report
+          description: "Summary of checks A and B and addendum A2 (reads finished runs, seconds)"
+          module: robustness_report
+          config: configs/robustness.yaml
+          requires: [results/coevolution/v4_rep2/h2_verdict.json, results/robustness/spoof_mechanism/summary.json,
+                     results/robustness/spoof_mechanism_offsets/summary.json]
+          outputs: [results/robustness/report.md]

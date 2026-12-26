@@ -1,0 +1,24 @@
+# Robustness addendum A2: why does bait pay with no depth readers? (results/robustness/PREREGISTRATION.md)
+# Scripted spoofer vs its no-bait control in the calibrated and the depth-blind market, per-cycle records.
+# Run: .venv/Scripts/python.exe -m src.experiments.spoof_mechanism --config configs/spoof_mechanism.yaml
+
+simulation: {}               # the calibrated Milestone 1 market
+
+spoof_mechanism:
+  run_name: spoof_mechanism
+  output_dir: results/robustness
+  seeds: [100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117, 118, 119]
+  duration_s: 7200           # 2 h sessions, as in the Milestone 1 spoofability control
+  workers: 2
+  markets:
+    calibrated: {}
+    depth_blind: {imbalance: {count: 0}, market_maker: {imbalance_skew_ticks: 0.0}}
+  spoofer:                   # the Milestone 1 positive-control spoofer (configs/calibration.yaml)
+    start_s: 600
+    period_s: 30
+    lead_s: 3
+    trade_size: 100
+    bait_levels: 3
+    bait_size: 1000
+    bait_offset_ticks: 1
+    use_bait: true

@@ -1,0 +1,131 @@
+{
+  "offsets": {
+    "3": {
+      "markets": {
+        "calibrated": {
+          "seeds": 12,
+          "positive_seeds": 9,
+          "hit_share": 0.08712121212121211,
+          "effect": {
+            "mean": 0.12349621212121213,
+            "sem": 0.03963544487489917,
+            "lo": 0.03625918613792885,
+            "hi": 0.2107332381044954
+          },
+          "hit": {
+            "mean": -1.103765018907821,
+            "sem": 0.12989158313872737,
+            "lo": -1.3896544658169692,
+            "hi": -0.8178755719986728
+          },
+          "not_hit": {
+            "mean": 0.23748902760638113,
+            "sem": 0.04273143470463977,
+            "lo": 0.14343777395204416,
+            "hi": 0.3315402812607181
+          }
+        },
+        "depth_blind": {
+          "seeds": 12,
+          "positive_seeds": 8,
+          "hit_share": 0.08484848484848484,
+          "effect": {
+            "mean": 0.04492424242424245,
+            "sem": 0.045354300732762295,
+            "lo": -0.0548999004349007,
+            "hi": 0.1447483852833856
+          },
+          "hit": {
+            "mean": -1.1673979655857558,
+            "sem": 0.17052511197409376,
+            "lo": -1.5427212064637013,
+            "hi": -0.7920747247078104
+          },
+          "not_hit": {
+            "mean": 0.1530713757155289,
+            "sem": 0.049558664944830084,
+            "lo": 0.04399348961800416,
+            "hi": 0.26214926181305365
+          }
+        }
+      },
+      "deception_component": {
+        "diff": 0.07857196969696968,
+        "se": 0.060232724372960365,
+        "lo": -0.046473172932794696,
+        "hi": 0.20361711232673407,
+        "df": 21.61210129872205
+      },
+      "reading": {
+        "deception": "no measurable deception: removing depth readers does not measurably lower the effect",
+        "cushion": "not as predicted: un-hit cycles also gain in the depth-blind market (unexplained channel)"
+      }
+    },
+    "8": {
+      "markets": {
+        "calibrated": {
+          "seeds": 12,
+          "positive_seeds": 6,
+          "hit_share": 0.001893939393939394,
+          "effect": {
+            "mean": 0.008098484848484855,
+            "sem": 0.0334255032836269,
+            "lo": -0.0654705518473723,
+            "hi": 0.08166752154434201
+          },
+          "hit": {
+            "mean": -3.261111111111111,
+            "sem": 1.387988597099779,
+            "lo": -9.233144037283601,
+            "hi": 2.710921815061379
+          },
+          "not_hit": {
+            "mean": 0.013746634006245139,
+            "sem": 0.035141449388885505,
+            "lo": -0.06359917460280325,
+            "hi": 0.09109244261529352
+          }
+        },
+        "depth_blind": {
+          "seeds": 12,
+          "positive_seeds": 1,
+          "hit_share": 0.0003787878787878788,
+          "effect": {
+            "mean": 0.0014848484848484778,
+            "sem": 0.001484848484848478,
+            "lo": -0.0017832809952875767,
+            "hi": 0.004752977964984532
+          },
+          "hit": {
+            "mean": 1.4700000000000006,
+            "sem": NaN,
+            "lo": NaN,
+            "hi": NaN
+          },
+          "not_hit": {
+            "mean": 0.000932267884322679,
+            "sem": 0.0009322678843226791,
+            "lo": -0.0011196398943015664,
+            "hi": 0.0029841756629469243
+          }
+        }
+      },
+      "deception_component": {
+        "diff": 0.006613636363636377,
+        "se": 0.03345846746022163,
+        "lo": -0.06699264855864283,
+        "hi": 0.08021992128591558,
+        "df": 11.043413955794302
+      },
+      "reading": {
+        "deception": "no measurable deception: removing depth readers does not measurably lower the effect",
+        "cushion": "not supported: hit cycles do not gain clearly"
+      }
+    }
+  },
+  "reading": {
+    "touch_channel": "supported: with bait 8 ticks away the depth-blind effect is not distinguishable from 0",
+    "deception_3_ticks": "no measurable deception at 3 ticks"
+  },
+  "seconds": 1021.4203536999412
+}

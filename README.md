@@ -4,6 +4,8 @@ Code and curated results for the M.Tech Software Systems dissertation (BITS Pila
 
 All data is synthetic. No real or proprietary exchange data is used.
 
+**New here? Read [PROJECT_GUIDE.md](PROJECT_GUIDE.md) first.** It explains the problem, the tools, how the data is generated, how the attackers and the detector are trained against each other cycle by cycle, how to run everything step by step, and what the results are and how they are assessed.
+
 ## What is here
 
 | Part | Code | Results |
@@ -14,10 +16,11 @@ All data is synthetic. No real or proprietary exchange data is used.
 | M4 Co-evolution with a policy archive and the H2 test (does co-evolution generalise better?) | `src/training/coevolution.py`, `src/evaluation/h2_evaluation.py` | `results/coevolution/{v1_prob_penalty,before_fix,default,v4_val_loss}` |
 | M5 Market-rule wind tunnel, ablations, alert explanations | `src/experiments/{wind_tunnel,ablations,explain_alerts}.py`, `src/defender/explainability.py` | `results/{wind_tunnel,ablations,explainability}/default` |
 | M6 Reproducibility harness and dissertation mapping | `src/reproducibility`, `scripts/` | `results/reproducibility`, `results/dissertation_alignment.md` |
+| Robustness checks for H1 (depth-blind market, why bait pays) and H2 (three co-evolution seeds) | `src/experiments/{spoof_mechanism,robustness_report}.py` | `results/robustness` (plus `attackers/depth_blind*`, `calibration/depth_blind`, `coevolution/v4_rep{1,2}`) |
 
 The simulator is a native discrete-event engine that follows ABIDES conventions (nanosecond clock, integer-cent prices, kernel/agent lifecycle). It does not use ABIDES or ABIDES-MARL: neither is installable from PyPI, and upstream ABIDES pins old Python and gym versions.
 
-**Outcomes.** H1 is not supported: the cancel-enabled PPO attacker earns more than a no-cancel control, but it shows quote management, not the spoofing signature. H2 is not supported in the last three of four co-evolution runs. The pre-registered v4 run shows that the co-evolved GNN improves on the defender it started from, but does not beat a static GNN or logistic regression on held-out attackers. The details are in `results/review_fixes_m2_m5.md` and in each run's `review.md`.
+**Outcomes.** H1 is not supported: the cancel-enabled PPO attacker earns more than a no-cancel control, but it shows quote management, not the spoofing signature. Its advantage is the same in a market where nobody reads depth, so it does not depend on fooling anyone. H2 is not supported in the last three of four co-evolution runs, nor in two replicates of the pre-registered v4 run with new seeds. The co-evolved GNN usually improves on the defender it started from (2 of 3 seeds), but does not beat a static GNN or logistic regression on held-out attackers. The details are in `results/review_fixes_m2_m5.md`, `results/robustness/review.md` and in each run's `review.md`.
 
 ## Setup
 
@@ -42,12 +45,14 @@ On Linux or macOS use `.venv/bin/python` instead of `.venv/Scripts/python.exe`.
 .venv/Scripts/python.exe scripts/reproduce.py --profile smoke          # every milestone in quick mode, ~15 min
 .venv/Scripts/python.exe scripts/reproduce.py --profile full           # the dissertation runs, ~10 h
 .venv/Scripts/python.exe scripts/reproduce.py --profile full --only coevolution_v4 --force
+.venv/Scripts/python.exe scripts/reproduce.py --profile robustness     # H1 and H2 robustness checks, ~4.5 h (after full)
 .venv/Scripts/python.exe scripts/verify.py                             # check configs, quoted numbers, git hygiene
 ```
 
 - **Profiles** are defined in `configs/reproduce.yaml`.
   - The `smoke` profile chains every milestone on its own outputs, under the run name `m6_smoke`, so it never touches the curated results.
   - The `full` profile runs exactly the configs behind the curated results and overwrites them.
+  - The `robustness` profile adds the pre-registered robustness checks (`results/robustness/PREREGISTRATION.md`); it needs the `full` outputs.
 - **Outputs.** Each run writes `results/reproducibility/<profile>/manifest.json`, which records:
   - git commit and dirty flag, package versions and platform;
   - per stage: the command, config hashes, timings, exit code, and the files written, with sha256.

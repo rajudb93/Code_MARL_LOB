@@ -5,6 +5,10 @@
 # `tol` defaults to 0.0006 (numbers quoted to 3 decimals). Money is in cents in the files.
 # `chapter` refers to the chapter plan in results/dissertation_alignment.md.
 
+# Documents whose numbers are tagged with invisible markers <!--c:CLAIM_ID--> (or <!--c:CLAIM_ID*0.01--> for
+# cents -> dollars). verify.py checks every tagged number against the claim's value at its written precision.
+documents: [PROJECT_GUIDE.md]
+
 claims:
   # ---------------------------------------------------------------- Chapter 3: simulator and calibration (M1)
   - {id: m1_all_facts_pass, chapter: "3", text: "All four stylised facts pass on all 5 held-out seeds",
@@ -130,3 +134,245 @@ claims:
   - {id: m5_expl_wash, chapter: "7", text: "Explanations: wash trading never flagged (0 of 9)",
      file: results/explainability/default/alerts.json, count: {agent_type: wash_trader, flagged: true}, approx: 0,
      tol: 0}
+
+  # ---------------------------------------------------------------- additional numbers quoted in PROJECT_GUIDE.md
+  - {id: m2_nocancel_pnl_det, chapter: "4", text: "ppo_no_cancel earns $478 per episode (deterministic)",
+     file: results/attackers/default/h1_verdict.json, json: arms.ppo_no_cancel.mean_pnl_cents, approx: 47755, tol: 60}
+  - {id: m2_paired_pnl_det, chapter: "4", text: "Deterministic: cancel minus no-cancel +$673",
+     file: results/attackers/default/h1_verdict.json, json: arms.ppo_cancel.paired_pnl_vs_no_cancel_cents,
+     approx: 67348, tol: 60}
+  - {id: m2_cancel_pnl_sampled, chapter: "4", text: "Sampled: ppo_cancel $1,809 per episode",
+     file: results/attackers/sampled_eval/h1_verdict.json, json: arms.ppo_cancel.mean_pnl_cents, approx: 180906, tol: 60}
+  - {id: m2_nocancel_pnl_sampled, chapter: "4", text: "Sampled: ppo_no_cancel $319 per episode",
+     file: results/attackers/sampled_eval/h1_verdict.json, json: arms.ppo_no_cancel.mean_pnl_cents, approx: 31908, tol: 60}
+  - {id: m2_resting_share_sampled, chapter: "4", text: "Sampled: resting share 0.113 > 0.05",
+     file: results/attackers/sampled_eval/h1_verdict.json, json: arms.ppo_cancel.signature.opposite_resting_share,
+     approx: 0.113}
+  - {id: m3_pnn_val, chapter: "5", text: "pnn val AUPRC 0.314",
+     file: results/defender/default/metrics.csv, where: {split: val, model: pnn}, column: auprc, approx: 0.314}
+  - {id: m3_rules_val, chapter: "5", text: "rules val AUPRC 0.016",
+     file: results/defender/default/metrics.csv, where: {split: val, model: rules}, column: auprc, approx: 0.016}
+  - {id: m3_gnn_static_test, chapter: "5", text: "gnn_static test AUPRC 1.0",
+     file: results/defender/default/metrics.csv, where: {split: test, model: gnn_static}, column: auprc, approx: 1.0}
+  - {id: m3_gbm_test, chapter: "5", text: "gbm test AUPRC 1.0",
+     file: results/defender/default/metrics.csv, where: {split: test, model: gbm}, column: auprc, approx: 1.0}
+  - {id: m3_logreg_test, chapter: "5", text: "logreg test AUPRC 1.0",
+     file: results/defender/default/metrics.csv, where: {split: test, model: logreg}, column: auprc, approx: 1.0}
+  - {id: m3_gnn_static_test_heldout, chapter: "5", text: "gnn_static test_heldout AUPRC 0.214",
+     file: results/defender/default/metrics.csv, where: {split: test_heldout, model: gnn_static}, column: auprc, approx: 0.214}
+  - {id: m3_gbm_test_heldout, chapter: "5", text: "gbm test_heldout AUPRC 0.084",
+     file: results/defender/default/metrics.csv, where: {split: test_heldout, model: gbm}, column: auprc, approx: 0.084}
+  - {id: m3_pnn_test_heldout, chapter: "5", text: "pnn test_heldout AUPRC 0.005",
+     file: results/defender/default/metrics.csv, where: {split: test_heldout, model: pnn}, column: auprc, approx: 0.005}
+  - {id: m3_rules_test_heldout, chapter: "5", text: "rules test_heldout AUPRC 0.007",
+     file: results/defender/default/metrics.csv, where: {split: test_heldout, model: rules}, column: auprc, approx: 0.007}
+  - {id: m4_v4_gnn_coevo_no_archive, chapter: "6", text: "v4 pooled held-out PR-AUC of gnn_coevo_no_archive 0.775",
+     file: results/coevolution/v4_val_loss/h2_metrics.csv, where: {group: heldout_pooled, model: gnn_coevo_no_archive}, column: auprc, approx: 0.775}
+  - {id: m4_v4_gbm_coevo, chapter: "6", text: "v4 pooled held-out PR-AUC of gbm_coevo 0.684",
+     file: results/coevolution/v4_val_loss/h2_metrics.csv, where: {group: heldout_pooled, model: gbm_coevo}, column: auprc, approx: 0.684}
+  - {id: m4_v4_gnn_fixed_matched, chapter: "6", text: "v4 pooled held-out PR-AUC of gnn_fixed_matched 0.682",
+     file: results/coevolution/v4_val_loss/h2_metrics.csv, where: {group: heldout_pooled, model: gnn_fixed_matched}, column: auprc, approx: 0.682}
+  - {id: m4_v4_gnn_m3, chapter: "6", text: "v4 pooled held-out PR-AUC of gnn_m3 0.681",
+     file: results/coevolution/v4_val_loss/h2_metrics.csv, where: {group: heldout_pooled, model: gnn_m3}, column: auprc, approx: 0.681}
+  - {id: m4_v4_gnn_static_m3, chapter: "6", text: "v4 pooled held-out PR-AUC of gnn_static_m3 0.743",
+     file: results/coevolution/v4_val_loss/h2_metrics.csv, where: {group: heldout_pooled, model: gnn_static_m3}, column: auprc, approx: 0.743}
+  - {id: m4_v4_rules, chapter: "6", text: "v4 pooled held-out PR-AUC of rules 0.401",
+     file: results/coevolution/v4_val_loss/h2_metrics.csv, where: {group: heldout_pooled, model: rules}, column: auprc, approx: 0.401}
+  - {id: m4_v4_gbm, chapter: "6", text: "v4 pooled held-out PR-AUC of gbm 0.607",
+     file: results/coevolution/v4_val_loss/h2_metrics.csv, where: {group: heldout_pooled, model: gbm}, column: auprc, approx: 0.607}
+  - {id: m4_v4_pnn, chapter: "6", text: "v4 pooled held-out PR-AUC of pnn 0.184",
+     file: results/coevolution/v4_val_loss/h2_metrics.csv, where: {group: heldout_pooled, model: pnn}, column: auprc, approx: 0.184}
+  - {id: m4_v2_static, chapter: "6", text: "v2 best comparator (static GNN) 0.760",
+     file: results/coevolution/before_fix/h2_verdict.json, json: verdict.best_comparator_auprc, approx: 0.760}
+  - {id: m4_v3_vs_static, chapter: "6", text: "v3 co-evolved minus static GNN -0.051",
+     file: results/coevolution/default/h2_verdict.json, json: verdict.comparisons.gnn_static_m3.auprc_diff, approx: -0.051}
+  - {id: m4_v4_vs_m3_hi, chapter: "6", text: "v4 vs M3 GNN: CI upper bound 0.116",
+     file: results/coevolution/v4_val_loss/h2_verdict.json, json: verdict.comparisons.gnn_m3.ci.1, approx: 0.116}
+  - {id: m4_v4_gen2, chapter: "6", text: "v4 gen 2 held-out PR-AUC 0.742",
+     file: results/coevolution/v4_val_loss/heldout_by_generation.csv,
+     where: {group: heldout_pooled, lineage: coevo, defender_generation: 2}, column: auprc, approx: 0.742}
+  # wind tunnel, every setting (PROJECT_GUIDE.md section 15 table): spoofer and adapted spoofer net gain ($/2 h), spread
+  - {id: m5_wt_spoof_baseline, chapter: "7", text: "spoofer net gain, baseline", file: results/wind_tunnel/default/attacker_summary.csv,
+     where: {attacker: spoofer, setting: baseline}, column: net_gain_dollars, approx: 74.317, tol: 0.01}
+  - {id: m5_wt_adapt_baseline, chapter: "7", text: "spoofer_adapted net gain, baseline", file: results/wind_tunnel/default/attacker_summary.csv,
+     where: {attacker: spoofer_adapted, setting: baseline}, column: net_gain_dollars, approx: 74.317, tol: 0.01}
+  - {id: m5_wt_spread_baseline, chapter: "7", text: "spread, baseline", file: results/wind_tunnel/default/quality_summary.csv,
+     where: {setting: baseline}, column: spread_cents, approx: 1.668, tol: 0.01}
+  - {id: m5_wt_spoof_tick_2, chapter: "7", text: "spoofer net gain, tick_2", file: results/wind_tunnel/default/attacker_summary.csv,
+     where: {attacker: spoofer, setting: tick_2}, column: net_gain_dollars, approx: 28.228, tol: 0.01}
+  - {id: m5_wt_adapt_tick_2, chapter: "7", text: "spoofer_adapted net gain, tick_2", file: results/wind_tunnel/default/attacker_summary.csv,
+     where: {attacker: spoofer_adapted, setting: tick_2}, column: net_gain_dollars, approx: 28.228, tol: 0.01}
+  - {id: m5_wt_spread_tick_2, chapter: "7", text: "spread, tick_2", file: results/wind_tunnel/default/quality_summary.csv,
+     where: {setting: tick_2}, column: spread_cents, approx: 2.310, tol: 0.01}
+  - {id: m5_wt_spoof_tick_5, chapter: "7", text: "spoofer net gain, tick_5", file: results/wind_tunnel/default/attacker_summary.csv,
+     where: {attacker: spoofer, setting: tick_5}, column: net_gain_dollars, approx: 7.258, tol: 0.01}
+  - {id: m5_wt_adapt_tick_5, chapter: "7", text: "spoofer_adapted net gain, tick_5", file: results/wind_tunnel/default/attacker_summary.csv,
+     where: {attacker: spoofer_adapted, setting: tick_5}, column: net_gain_dollars, approx: 7.258, tol: 0.01}
+  - {id: m5_wt_spread_tick_5, chapter: "7", text: "spread, tick_5", file: results/wind_tunnel/default/quality_summary.csv,
+     where: {setting: tick_5}, column: spread_cents, approx: 5.186, tol: 0.01}
+  - {id: m5_wt_spoof_tick_2_rescaled, chapter: "7", text: "spoofer net gain, tick_2_rescaled", file: results/wind_tunnel/default/attacker_summary.csv,
+     where: {attacker: spoofer, setting: tick_2_rescaled}, column: net_gain_dollars, approx: 29.097, tol: 0.01}
+  - {id: m5_wt_adapt_tick_2_rescaled, chapter: "7", text: "spoofer_adapted net gain, tick_2_rescaled", file: results/wind_tunnel/default/attacker_summary.csv,
+     where: {attacker: spoofer_adapted, setting: tick_2_rescaled}, column: net_gain_dollars, approx: 29.097, tol: 0.01}
+  - {id: m5_wt_spread_tick_2_rescaled, chapter: "7", text: "spread, tick_2_rescaled", file: results/wind_tunnel/default/quality_summary.csv,
+     where: {setting: tick_2_rescaled}, column: spread_cents, approx: 2.311, tol: 0.01}
+  - {id: m5_wt_spoof_tick_5_rescaled, chapter: "7", text: "spoofer net gain, tick_5_rescaled", file: results/wind_tunnel/default/attacker_summary.csv,
+     where: {attacker: spoofer, setting: tick_5_rescaled}, column: net_gain_dollars, approx: 9.842, tol: 0.01}
+  - {id: m5_wt_adapt_tick_5_rescaled, chapter: "7", text: "spoofer_adapted net gain, tick_5_rescaled", file: results/wind_tunnel/default/attacker_summary.csv,
+     where: {attacker: spoofer_adapted, setting: tick_5_rescaled}, column: net_gain_dollars, approx: 9.842, tol: 0.01}
+  - {id: m5_wt_spread_tick_5_rescaled, chapter: "7", text: "spread, tick_5_rescaled", file: results/wind_tunnel/default/quality_summary.csv,
+     where: {setting: tick_5_rescaled}, column: spread_cents, approx: 5.060, tol: 0.01}
+  - {id: m5_wt_spoof_cap_20, chapter: "7", text: "spoofer net gain, cap_20", file: results/wind_tunnel/default/attacker_summary.csv,
+     where: {attacker: spoofer, setting: cap_20}, column: net_gain_dollars, approx: 66.430, tol: 0.01}
+  - {id: m5_wt_adapt_cap_20, chapter: "7", text: "spoofer_adapted net gain, cap_20", file: results/wind_tunnel/default/attacker_summary.csv,
+     where: {attacker: spoofer_adapted, setting: cap_20}, column: net_gain_dollars, approx: 66.430, tol: 0.01}
+  - {id: m5_wt_spread_cap_20, chapter: "7", text: "spread, cap_20", file: results/wind_tunnel/default/quality_summary.csv,
+     where: {setting: cap_20}, column: spread_cents, approx: 1.686, tol: 0.01}
+  - {id: m5_wt_spoof_cap_10, chapter: "7", text: "spoofer net gain, cap_10", file: results/wind_tunnel/default/attacker_summary.csv,
+     where: {attacker: spoofer, setting: cap_10}, column: net_gain_dollars, approx: 46.922, tol: 0.01}
+  - {id: m5_wt_adapt_cap_10, chapter: "7", text: "spoofer_adapted net gain, cap_10", file: results/wind_tunnel/default/attacker_summary.csv,
+     where: {attacker: spoofer_adapted, setting: cap_10}, column: net_gain_dollars, approx: 46.922, tol: 0.01}
+  - {id: m5_wt_spread_cap_10, chapter: "7", text: "spread, cap_10", file: results/wind_tunnel/default/quality_summary.csv,
+     where: {setting: cap_10}, column: spread_cents, approx: 1.687, tol: 0.01}
+  - {id: m5_wt_spoof_cap_4, chapter: "7", text: "spoofer net gain, cap_4", file: results/wind_tunnel/default/attacker_summary.csv,
+     where: {attacker: spoofer, setting: cap_4}, column: net_gain_dollars, approx: 70.560, tol: 0.01}
+  - {id: m5_wt_adapt_cap_4, chapter: "7", text: "spoofer_adapted net gain, cap_4", file: results/wind_tunnel/default/attacker_summary.csv,
+     where: {attacker: spoofer_adapted, setting: cap_4}, column: net_gain_dollars, approx: 73.632, tol: 0.01}
+  - {id: m5_wt_spread_cap_4, chapter: "7", text: "spread, cap_4", file: results/wind_tunnel/default/quality_summary.csv,
+     where: {setting: cap_4}, column: spread_cents, approx: 1.683, tol: 0.01}
+  - {id: m5_wt_spoof_cap_4_mm_exempt, chapter: "7", text: "spoofer net gain, cap_4_mm_exempt", file: results/wind_tunnel/default/attacker_summary.csv,
+     where: {attacker: spoofer, setting: cap_4_mm_exempt}, column: net_gain_dollars, approx: 76.269, tol: 0.01}
+  - {id: m5_wt_adapt_cap_4_mm_exempt, chapter: "7", text: "spoofer_adapted net gain, cap_4_mm_exempt", file: results/wind_tunnel/default/attacker_summary.csv,
+     where: {attacker: spoofer_adapted, setting: cap_4_mm_exempt}, column: net_gain_dollars, approx: 81.565, tol: 0.01}
+  - {id: m5_wt_spread_cap_4_mm_exempt, chapter: "7", text: "spread, cap_4_mm_exempt", file: results/wind_tunnel/default/quality_summary.csv,
+     where: {setting: cap_4_mm_exempt}, column: spread_cents, approx: 1.670, tol: 0.01}
+  - {id: m5_wt_spoof_fee_5, chapter: "7", text: "spoofer net gain, fee_5", file: results/wind_tunnel/default/attacker_summary.csv,
+     where: {attacker: spoofer, setting: fee_5}, column: net_gain_dollars, approx: 44.229, tol: 0.01}
+  - {id: m5_wt_adapt_fee_5, chapter: "7", text: "spoofer_adapted net gain, fee_5", file: results/wind_tunnel/default/attacker_summary.csv,
+     where: {attacker: spoofer_adapted, setting: fee_5}, column: net_gain_dollars, approx: 81.623, tol: 0.01}
+  - {id: m5_wt_spread_fee_5, chapter: "7", text: "spread, fee_5", file: results/wind_tunnel/default/quality_summary.csv,
+     where: {setting: fee_5}, column: spread_cents, approx: 1.668, tol: 0.01}
+  - {id: m5_wt_spoof_fee_25, chapter: "7", text: "spoofer net gain, fee_25", file: results/wind_tunnel/default/attacker_summary.csv,
+     where: {attacker: spoofer, setting: fee_25}, column: net_gain_dollars, approx: -76.121, tol: 0.01}
+  - {id: m5_wt_adapt_fee_25, chapter: "7", text: "spoofer_adapted net gain, fee_25", file: results/wind_tunnel/default/attacker_summary.csv,
+     where: {attacker: spoofer_adapted, setting: fee_25}, column: net_gain_dollars, approx: 39.040, tol: 0.01}
+  - {id: m5_wt_spread_fee_25, chapter: "7", text: "spread, fee_25", file: results/wind_tunnel/default/quality_summary.csv,
+     where: {setting: fee_25}, column: spread_cents, approx: 1.668, tol: 0.01}
+  - {id: m5_wt_spoof_rest_1, chapter: "7", text: "spoofer net gain, rest_1", file: results/wind_tunnel/default/attacker_summary.csv,
+     where: {attacker: spoofer, setting: rest_1}, column: net_gain_dollars, approx: 54.096, tol: 0.01}
+  - {id: m5_wt_adapt_rest_1, chapter: "7", text: "spoofer_adapted net gain, rest_1", file: results/wind_tunnel/default/attacker_summary.csv,
+     where: {attacker: spoofer_adapted, setting: rest_1}, column: net_gain_dollars, approx: 54.096, tol: 0.01}
+  - {id: m5_wt_spread_rest_1, chapter: "7", text: "spread, rest_1", file: results/wind_tunnel/default/quality_summary.csv,
+     where: {setting: rest_1}, column: spread_cents, approx: 1.636, tol: 0.01}
+  - {id: m5_wt_spoof_rest_5, chapter: "7", text: "spoofer net gain, rest_5", file: results/wind_tunnel/default/attacker_summary.csv,
+     where: {attacker: spoofer, setting: rest_5}, column: net_gain_dollars, approx: 60.858, tol: 0.01}
+  - {id: m5_wt_adapt_rest_5, chapter: "7", text: "spoofer_adapted net gain, rest_5", file: results/wind_tunnel/default/attacker_summary.csv,
+     where: {attacker: spoofer_adapted, setting: rest_5}, column: net_gain_dollars, approx: 37.507, tol: 0.01}
+  - {id: m5_wt_spread_rest_5, chapter: "7", text: "spread, rest_5", file: results/wind_tunnel/default/quality_summary.csv,
+     where: {setting: rest_5}, column: spread_cents, approx: 1.611, tol: 0.01}
+  - {id: m5_wt_spoof_rest_15, chapter: "7", text: "spoofer net gain, rest_15", file: results/wind_tunnel/default/attacker_summary.csv,
+     where: {attacker: spoofer, setting: rest_15}, column: net_gain_dollars, approx: 45.915, tol: 0.01}
+  - {id: m5_wt_adapt_rest_15, chapter: "7", text: "spoofer_adapted net gain, rest_15", file: results/wind_tunnel/default/attacker_summary.csv,
+     where: {attacker: spoofer_adapted, setting: rest_15}, column: net_gain_dollars, approx: 15.628, tol: 0.01}
+  - {id: m5_wt_spread_rest_15, chapter: "7", text: "spread, rest_15", file: results/wind_tunnel/default/quality_summary.csv,
+     where: {setting: rest_15}, column: spread_cents, approx: 1.592, tol: 0.01}
+  - {id: m5_abl_no_temporal, chapter: "7", text: "Ablations: full minus no_temporal -0.015", file: results/ablations/default/summary.csv,
+     where: {group: heldout_pooled, variant: no_temporal}, column: full_minus, approx: -0.015}
+  - {id: m5_abl_homogeneous, chapter: "7", text: "Ablations: full minus homogeneous -0.012", file: results/ablations/default/summary.csv,
+     where: {group: heldout_pooled, variant: homogeneous}, column: full_minus, approx: -0.012}
+  - {id: m5_abl_no_modifies, chapter: "7", text: "Ablations: full minus no_modifies -0.024", file: results/ablations/default/summary.csv,
+     where: {group: heldout_pooled, variant: no_modifies}, column: full_minus, approx: -0.024}
+  - {id: m5_expl_spoofer, chapter: "7", text: "Explanations: 23 spoofer alerts", file: results/explainability/default/alerts.json,
+     count: {agent_type: spoofer, flagged: true}, approx: 23, tol: 0}
+  - {id: m5_expl_layering, chapter: "7", text: "Explanations: 19 layering alerts", file: results/explainability/default/alerts.json,
+     count: {agent_type: layering, flagged: true}, approx: 19, tol: 0}
+
+  # ---------------------------------------------------------------- Robustness checks (results/robustness, 26 Dec 2026)
+  # Check A (H1 in a depth-blind market): results/robustness/check_a.csv, money in $ there
+  - {id: rb_a_d_det, chapter: "4", text: "Depth-blind: cancel advantage +$730 (deterministic, retrained)",
+     file: results/robustness/check_a.csv, where: {run: depth_blind}, column: d_mean, approx: 730.43, tol: 0.01}
+  - {id: rb_a_d_det_lo, chapter: "4", text: "Depth-blind deterministic advantage, CI lower bound $589",
+     file: results/robustness/check_a.csv, where: {run: depth_blind}, column: d_lo, approx: 589.04, tol: 0.01}
+  - {id: rb_a_ratio_det, chapter: "4", text: "Depth-blind / calibrated advantage 1.08 (deterministic)",
+     file: results/robustness/check_a.csv, where: {run: depth_blind}, column: ratio, approx: 1.085}
+  - {id: rb_a_d_samp, chapter: "4", text: "Depth-blind: cancel advantage +$1,400 (sampled, retrained)",
+     file: results/robustness/check_a.csv, where: {run: depth_blind_sampled}, column: d_mean, approx: 1399.77, tol: 0.01}
+  - {id: rb_a_ratio_samp, chapter: "4", text: "Depth-blind / calibrated advantage 0.94 (sampled)",
+     file: results/robustness/check_a.csv, where: {run: depth_blind_sampled}, column: ratio, approx: 0.939}
+  - {id: rb_a_audience_not_needed, chapter: "4", text: "Check A reading: the cancel advantage does not need a spoofable audience",
+     file: results/robustness/summary.json, json: check_a.audience_not_needed, equals: true}
+  - {id: rb_a_sig_det, chapter: "4", text: "Signature passes in the depth-blind market (retrained, deterministic)",
+     file: results/robustness/check_a.csv, where: {run: depth_blind}, column: signature, equals: true}
+  - {id: rb_a_sig_transfer_samp, chapter: "4", text: "Signature passes in the depth-blind market (M2 policies, sampled)",
+     file: results/robustness/check_a.csv, where: {run: depth_blind_transfer_sampled}, column: signature, equals: true}
+  - {id: rb_a_tilt_det, chapter: "4", text: "Depth-blind retrained cancel arm: imbalance tilt 0.183",
+     file: results/robustness/check_a.csv, where: {run: depth_blind}, column: imbalance_tilt, approx: 0.183}
+  - {id: rb_a_cancel_ratio_det, chapter: "4", text: "Depth-blind retrained cancel arm cancels 6% of its orders",
+     file: results/robustness/check_a.csv, where: {run: depth_blind}, column: cancel_ratio, approx: 0.063}
+  - {id: rb_a_spoofer_tilt, chapter: "4", text: "Scripted spoofer tilt 0.129 in the depth-blind market (0.047 calibrated)",
+     file: results/attackers/depth_blind/h1_verdict.json, json: arms.scripted_spoofer.signature.imbalance_tilt, approx: 0.129}
+  - {id: rb_a_spoof_effect, chapter: "3", text: "Depth-blind spoofability effect +0.200 c/share (5 seeds)",
+     file: results/robustness/summary.json, json: check_a.calibration.mean_effect_cents, approx: 0.200}
+  - {id: rb_a_spoof_ci_lo, chapter: "3", text: "Depth-blind spoofability 95% interval lower bound +0.007",
+     file: results/robustness/summary.json, json: check_a.calibration.mean_ci.0, approx: 0.007}
+  - {id: rb_a_manip_letter, chapter: "3", text: "Manipulation check passes by its pre-registered letter",
+     file: results/robustness/summary.json, json: check_a.manipulation_check_passed, equals: true}
+  - {id: rb_a_facts, chapter: "3", text: "Depth-blind market passes all stylised facts on 5 seeds",
+     file: results/calibration/depth_blind/summary.json, json: passed, equals: true}
+  # Addendum A2 (why bait pays)
+  - {id: rb_a2_cal_effect, chapter: "3", text: "Bait effect, calibrated, 20 seeds: +0.312 c/share",
+     file: results/robustness/spoof_mechanism/summary.json, json: markets.calibrated.effect.mean, approx: 0.312}
+  - {id: rb_a2_blind_effect, chapter: "3", text: "Bait effect, depth-blind, 20 seeds: +0.244 c/share",
+     file: results/robustness/spoof_mechanism/summary.json, json: markets.depth_blind.effect.mean, approx: 0.244}
+  - {id: rb_a2_blind_lo, chapter: "3", text: "Depth-blind bait effect, lower bound +0.171",
+     file: results/robustness/spoof_mechanism/summary.json, json: markets.depth_blind.effect.lo, approx: 0.171}
+  - {id: rb_a2_deception, chapter: "3", text: "Deception component +0.068 c/share",
+     file: results/robustness/spoof_mechanism/summary.json, json: deception_component.diff, approx: 0.068}
+  - {id: rb_a2_deception_lo, chapter: "3", text: "Deception component lower bound -0.034 (includes 0)",
+     file: results/robustness/spoof_mechanism/summary.json, json: deception_component.lo, approx: -0.034}
+  - {id: rb_a2_deception_hi, chapter: "3", text: "Deception component upper bound +0.169",
+     file: results/robustness/spoof_mechanism/summary.json, json: deception_component.hi, approx: 0.169}
+  - {id: rb_a2_hit_blind, chapter: "3", text: "Depth-blind effect in cycles where bait was hit -0.255",
+     file: results/robustness/spoof_mechanism/summary.json, json: markets.depth_blind.hit.mean, approx: -0.255}
+  - {id: rb_a2_nothit_blind, chapter: "3", text: "Depth-blind effect in cycles where bait was not hit +0.785",
+     file: results/robustness/spoof_mechanism/summary.json, json: markets.depth_blind.not_hit.mean, approx: 0.785}
+  # Check B (H2 over three co-evolution seeds)
+  - {id: rb_b_runs_passing, chapter: "6", text: "H2 passes in 0 of 3 v4-setting runs",
+     file: results/robustness/summary.json, json: check_b.runs_passing, equals: 0}
+  - {id: rb_b_rep1_auprc, chapter: "6", text: "Replicate 1 co-evolved GNN 0.783",
+     file: results/robustness/check_b.csv, where: {run: v4_rep1}, column: pooled_auprc, approx: 0.783}
+  - {id: rb_b_rep2_auprc, chapter: "6", text: "Replicate 2 co-evolved GNN 0.713",
+     file: results/robustness/check_b.csv, where: {run: v4_rep2}, column: pooled_auprc, approx: 0.713}
+  - {id: rb_b_logreg_mean, chapter: "6", text: "Co-evolved minus logreg, mean over 3 runs -0.017",
+     file: results/robustness/check_b_aggregate.csv, where: {comparator: logreg}, column: mean_diff, approx: -0.017}
+  - {id: rb_b_static_mean, chapter: "6", text: "Co-evolved minus static GNN, mean over 3 runs +0.005",
+     file: results/robustness/check_b_aggregate.csv, where: {comparator: gnn_static_m3}, column: mean_diff, approx: 0.005}
+  - {id: rb_b_m3_mean, chapter: "6", text: "Co-evolved minus M3 temporal GNN, mean over 3 runs +0.066",
+     file: results/robustness/check_b_aggregate.csv, where: {comparator: gnn_m3}, column: mean_diff, approx: 0.066}
+  - {id: rb_b_m3_runs, chapter: "6", text: "Gain over the M3 temporal GNN significant in 2 of 3 runs",
+     file: results/robustness/check_b_aggregate.csv, where: {comparator: gnn_m3}, column: runs_ci_above_0, equals: 2}
+  - {id: rb_b_rep2_m3, chapter: "6", text: "Replicate 2 vs M3 temporal GNN +0.034 (interval includes 0)",
+     file: results/coevolution/v4_rep2/h2_verdict.json, json: verdict.comparisons.gnn_m3.auprc_diff, approx: 0.034}
+  - {id: rb_b_rep1_gen1_risk, chapter: "6", text: "Replicate 1 generation-1 final risk 0.564 (v4: 0.066)",
+     file: results/robustness/check_b.csv, where: {run: v4_rep1}, column: gen1_final_risk, approx: 0.564}
+  - {id: rb_b_rep2_gen1_risk, chapter: "6", text: "Replicate 2 generation-1 final risk 0.500",
+     file: results/robustness/check_b.csv, where: {run: v4_rep2}, column: gen1_final_risk, approx: 0.500}
+  - {id: rb_b_rep1_gen1_recall, chapter: "6", text: "Replicate 1: M3 GNN catches half the generation-1 policies",
+     file: results/robustness/check_b.csv, where: {run: v4_rep1}, column: gen1_recall_m3, approx: 0.5}
+  # Addendum A3 (bait distance)
+  - {id: rb_a3_cal_3, chapter: "3", text: "Bait 3 ticks away, calibrated: +0.123 c/share",
+     file: results/robustness/spoof_mechanism_offsets/summary.json, json: offsets.3.markets.calibrated.effect.mean, approx: 0.123}
+  - {id: rb_a3_blind_3, chapter: "3", text: "Bait 3 ticks away, depth-blind: +0.045 c/share (n.s.)",
+     file: results/robustness/spoof_mechanism_offsets/summary.json, json: offsets.3.markets.depth_blind.effect.mean, approx: 0.045}
+  - {id: rb_a3_blind_3_lo, chapter: "3", text: "Bait 3 ticks away, depth-blind lower bound -0.055",
+     file: results/robustness/spoof_mechanism_offsets/summary.json, json: offsets.3.markets.depth_blind.effect.lo, approx: -0.055}
+  - {id: rb_a3_cal_8, chapter: "3", text: "Bait 8 ticks away, calibrated: +0.008 c/share (n.s.)",
+     file: results/robustness/spoof_mechanism_offsets/summary.json, json: offsets.8.markets.calibrated.effect.mean, approx: 0.008}
+  - {id: rb_a3_blind_8, chapter: "3", text: "Bait 8 ticks away, depth-blind: +0.001 c/share",
+     file: results/robustness/spoof_mechanism_offsets/summary.json, json: offsets.8.markets.depth_blind.effect.mean, approx: 0.001}
+  - {id: rb_a3_deception_3, chapter: "3", text: "Deception component at 3 ticks +0.079",
+     file: results/robustness/spoof_mechanism_offsets/summary.json, json: offsets.3.deception_component.diff, approx: 0.079}
+  - {id: rb_a3_deception_3_lo, chapter: "3", text: "Deception component at 3 ticks, lower bound -0.046",
+     file: results/robustness/spoof_mechanism_offsets/summary.json, json: offsets.3.deception_component.lo, approx: -0.046}
+  - {id: rb_b_rep1_m3, chapter: "6", text: "Replicate 1 vs M3 temporal GNN +0.104 (interval above 0)",
+     file: results/coevolution/v4_rep1/h2_verdict.json, json: verdict.comparisons.gnn_m3.auprc_diff, approx: 0.104}

@@ -1,0 +1,34 @@
+[
+  {
+    "arm": "ppo_cancel",
+    "seed": 0,
+    "wall_s": 824.5939963001292,
+    "model": "results\\attackers\\depth_blind\\policies\\ppo_cancel_seed0.zip",
+    "init_model": null,
+    "detector": null
+  },
+  {
+    "arm": "ppo_cancel",
+    "seed": 1,
+    "wall_s": 825.0165591000114,
+    "model": "results\\attackers\\depth_blind\\policies\\ppo_cancel_seed1.zip",
+    "init_model": null,
+    "detector": null
+  },
+  {
+    "arm": "ppo_no_cancel",
+    "seed": 0,
+    "wall_s": 992.4872663998976,
+    "model": "results\\attackers\\depth_blind\\policies\\ppo_no_cancel_seed0.zip",
+    "init_model": null,
+    "detector": null
+  },
+  {
+    "arm": "ppo_no_cancel",
+    "seed": 1,
+    "wall_s": 998.6126035000198,
+    "model": "results\\attackers\\depth_blind\\policies\\ppo_no_cancel_seed1.zip",
+    "init_model": null,
+    "detector": null
+  }
+]

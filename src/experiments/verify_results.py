@@ -5,7 +5,8 @@
     python -m src.experiments.verify_results --pytest fast     # also run the test suite (fast | full)
 
 Checks (``src/reproducibility/checks.py``): every config loads through its loader; every headline number in
-``configs/expected_results.yaml`` matches the curated result files; the files git would track contain no
+``configs/expected_results.yaml`` matches the curated result files, and so does every tagged number in the
+documents listed there (``<!--c:CLAIM_ID-->`` markers, e.g. in ``PROJECT_GUIDE.md``); the files git would track contain no
 contact details, weights, policies, pickles, caches or ``docs/`` files and stay small. Writes
 ``results/reproducibility/verification.json`` and ``verification.md``; exits 1 if any check fails.
 """
@@ -19,7 +20,8 @@ import subprocess
 import sys
 from collections import Counter
 
-from src.reproducibility.checks import (CheckResult, check_claims, check_configs, check_hygiene, parse_claims)
+from src.reproducibility.checks import (CheckResult, check_claims, check_configs, check_documents, check_hygiene,
+                                         parse_claims)
 from src.reproducibility.runner import REPO_ROOT, environment_info
 from src.utils.io import load_yaml, save_json
 
@@ -77,7 +79,10 @@ def main(argv: list[str] | None = None) -> int:
         sys.stdout.reconfigure(encoding="utf-8")
 
     results = check_configs()
-    results += check_claims(parse_claims(load_yaml(REPO_ROOT / args.claims)))
+    raw_claims = load_yaml(REPO_ROOT / args.claims)
+    claims = parse_claims(raw_claims)
+    results += check_claims(claims)
+    results += check_documents(raw_claims.get("documents", []), claims, min_markers=20)
     if not args.no_hygiene:
         results += check_hygiene()
     if args.smoke:

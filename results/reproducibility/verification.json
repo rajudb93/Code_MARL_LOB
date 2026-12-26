@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-25T20:24:49",
+  "generated": "2026-12-26T14:20:07",
   "environment": {
     "python": "3.13.7",
     "executable": "python.exe",
@@ -20,10 +20,10 @@
       "pytest": "9.2.0"
     },
     "git": {
-      "commit": "e8c22a9cd7b18f61ad43eedbb00704c470dc5f5f",
+      "commit": "9b814fa844cf97e3be34266fe547c63abee91088",
       "branch": "main",
       "dirty": true,
-      "changed_files": 41
+      "changed_files": 30
     }
   },
   "passed": true,
@@ -101,6 +101,27 @@
     {
       "check": "configs",
       "name": "reproduce.yaml",
+      "passed": true,
+      "detail": "loads",
+      "chapter": ""
+    },
+    {
+      "check": "configs",
+      "name": "robustness.yaml",
+      "passed": true,
+      "detail": "loads",
+      "chapter": ""
+    },
+    {
+      "check": "configs",
+      "name": "spoof_mechanism.yaml",
+      "passed": true,
+      "detail": "loads",
+      "chapter": ""
+    },
+    {
+      "check": "configs",
+      "name": "spoof_mechanism_offsets.yaml",
       "passed": true,
       "detail": "loads",
       "chapter": ""
@@ -449,10 +470,822 @@
       "chapter": "7"
     },
     {
+      "check": "claims",
+      "name": "m2_nocancel_pnl_det",
+      "passed": true,
+      "detail": "ppo_no_cancel earns $478 per episode (deterministic): quoted 47755, file 47754.8333",
+      "chapter": "4"
+    },
+    {
+      "check": "claims",
+      "name": "m2_paired_pnl_det",
+      "passed": true,
+      "detail": "Deterministic: cancel minus no-cancel +$673: quoted 67348, file 67347.5417",
+      "chapter": "4"
+    },
+    {
+      "check": "claims",
+      "name": "m2_cancel_pnl_sampled",
+      "passed": true,
+      "detail": "Sampled: ppo_cancel $1,809 per episode: quoted 180906, file 180905.7500",
+      "chapter": "4"
+    },
+    {
+      "check": "claims",
+      "name": "m2_nocancel_pnl_sampled",
+      "passed": true,
+      "detail": "Sampled: ppo_no_cancel $319 per episode: quoted 31908, file 31907.5417",
+      "chapter": "4"
+    },
+    {
+      "check": "claims",
+      "name": "m2_resting_share_sampled",
+      "passed": true,
+      "detail": "Sampled: resting share 0.113 > 0.05: quoted 0.113, file 0.1129",
+      "chapter": "4"
+    },
+    {
+      "check": "claims",
+      "name": "m3_pnn_val",
+      "passed": true,
+      "detail": "pnn val AUPRC 0.314: quoted 0.314, file 0.3140",
+      "chapter": "5"
+    },
+    {
+      "check": "claims",
+      "name": "m3_rules_val",
+      "passed": true,
+      "detail": "rules val AUPRC 0.016: quoted 0.016, file 0.0157",
+      "chapter": "5"
+    },
+    {
+      "check": "claims",
+      "name": "m3_gnn_static_test",
+      "passed": true,
+      "detail": "gnn_static test AUPRC 1.0: quoted 1.0, file 1.0000",
+      "chapter": "5"
+    },
+    {
+      "check": "claims",
+      "name": "m3_gbm_test",
+      "passed": true,
+      "detail": "gbm test AUPRC 1.0: quoted 1.0, file 1.0000",
+      "chapter": "5"
+    },
+    {
+      "check": "claims",
+      "name": "m3_logreg_test",
+      "passed": true,
+      "detail": "logreg test AUPRC 1.0: quoted 1.0, file 1.0000",
+      "chapter": "5"
+    },
+    {
+      "check": "claims",
+      "name": "m3_gnn_static_test_heldout",
+      "passed": true,
+      "detail": "gnn_static test_heldout AUPRC 0.214: quoted 0.214, file 0.2141",
+      "chapter": "5"
+    },
+    {
+      "check": "claims",
+      "name": "m3_gbm_test_heldout",
+      "passed": true,
+      "detail": "gbm test_heldout AUPRC 0.084: quoted 0.084, file 0.0841",
+      "chapter": "5"
+    },
+    {
+      "check": "claims",
+      "name": "m3_pnn_test_heldout",
+      "passed": true,
+      "detail": "pnn test_heldout AUPRC 0.005: quoted 0.005, file 0.0047",
+      "chapter": "5"
+    },
+    {
+      "check": "claims",
+      "name": "m3_rules_test_heldout",
+      "passed": true,
+      "detail": "rules test_heldout AUPRC 0.007: quoted 0.007, file 0.0067",
+      "chapter": "5"
+    },
+    {
+      "check": "claims",
+      "name": "m4_v4_gnn_coevo_no_archive",
+      "passed": true,
+      "detail": "v4 pooled held-out PR-AUC of gnn_coevo_no_archive 0.775: quoted 0.775, file 0.7754",
+      "chapter": "6"
+    },
+    {
+      "check": "claims",
+      "name": "m4_v4_gbm_coevo",
+      "passed": true,
+      "detail": "v4 pooled held-out PR-AUC of gbm_coevo 0.684: quoted 0.684, file 0.6844",
+      "chapter": "6"
+    },
+    {
+      "check": "claims",
+      "name": "m4_v4_gnn_fixed_matched",
+      "passed": true,
+      "detail": "v4 pooled held-out PR-AUC of gnn_fixed_matched 0.682: quoted 0.682, file 0.6818",
+      "chapter": "6"
+    },
+    {
+      "check": "claims",
+      "name": "m4_v4_gnn_m3",
+      "passed": true,
+      "detail": "v4 pooled held-out PR-AUC of gnn_m3 0.681: quoted 0.681, file 0.6813",
+      "chapter": "6"
+    },
+    {
+      "check": "claims",
+      "name": "m4_v4_gnn_static_m3",
+      "passed": true,
+      "detail": "v4 pooled held-out PR-AUC of gnn_static_m3 0.743: quoted 0.743, file 0.7434",
+      "chapter": "6"
+    },
+    {
+      "check": "claims",
+      "name": "m4_v4_rules",
+      "passed": true,
+      "detail": "v4 pooled held-out PR-AUC of rules 0.401: quoted 0.401, file 0.4015",
+      "chapter": "6"
+    },
+    {
+      "check": "claims",
+      "name": "m4_v4_gbm",
+      "passed": true,
+      "detail": "v4 pooled held-out PR-AUC of gbm 0.607: quoted 0.607, file 0.6069",
+      "chapter": "6"
+    },
+    {
+      "check": "claims",
+      "name": "m4_v4_pnn",
+      "passed": true,
+      "detail": "v4 pooled held-out PR-AUC of pnn 0.184: quoted 0.184, file 0.1837",
+      "chapter": "6"
+    },
+    {
+      "check": "claims",
+      "name": "m4_v2_static",
+      "passed": true,
+      "detail": "v2 best comparator (static GNN) 0.760: quoted 0.76, file 0.7600",
+      "chapter": "6"
+    },
+    {
+      "check": "claims",
+      "name": "m4_v3_vs_static",
+      "passed": true,
+      "detail": "v3 co-evolved minus static GNN -0.051: quoted -0.051, file -0.0511",
+      "chapter": "6"
+    },
+    {
+      "check": "claims",
+      "name": "m4_v4_vs_m3_hi",
+      "passed": true,
+      "detail": "v4 vs M3 GNN: CI upper bound 0.116: quoted 0.116, file 0.1161",
+      "chapter": "6"
+    },
+    {
+      "check": "claims",
+      "name": "m4_v4_gen2",
+      "passed": true,
+      "detail": "v4 gen 2 held-out PR-AUC 0.742: quoted 0.742, file 0.7423",
+      "chapter": "6"
+    },
+    {
+      "check": "claims",
+      "name": "m5_wt_spoof_baseline",
+      "passed": true,
+      "detail": "spoofer net gain, baseline: quoted 74.317, file 74.3167",
+      "chapter": "7"
+    },
+    {
+      "check": "claims",
+      "name": "m5_wt_adapt_baseline",
+      "passed": true,
+      "detail": "spoofer_adapted net gain, baseline: quoted 74.317, file 74.3167",
+      "chapter": "7"
+    },
+    {
+      "check": "claims",
+      "name": "m5_wt_spread_baseline",
+      "passed": true,
+      "detail": "spread, baseline: quoted 1.668, file 1.6680",
+      "chapter": "7"
+    },
+    {
+      "check": "claims",
+      "name": "m5_wt_spoof_tick_2",
+      "passed": true,
+      "detail": "spoofer net gain, tick_2: quoted 28.228, file 28.2283",
+      "chapter": "7"
+    },
+    {
+      "check": "claims",
+      "name": "m5_wt_adapt_tick_2",
+      "passed": true,
+      "detail": "spoofer_adapted net gain, tick_2: quoted 28.228, file 28.2283",
+      "chapter": "7"
+    },
+    {
+      "check": "claims",
+      "name": "m5_wt_spread_tick_2",
+      "passed": true,
+      "detail": "spread, tick_2: quoted 2.31, file 2.3103",
+      "chapter": "7"
+    },
+    {
+      "check": "claims",
+      "name": "m5_wt_spoof_tick_5",
+      "passed": true,
+      "detail": "spoofer net gain, tick_5: quoted 7.258, file 7.2583",
+      "chapter": "7"
+    },
+    {
+      "check": "claims",
+      "name": "m5_wt_adapt_tick_5",
+      "passed": true,
+      "detail": "spoofer_adapted net gain, tick_5: quoted 7.258, file 7.2583",
+      "chapter": "7"
+    },
+    {
+      "check": "claims",
+      "name": "m5_wt_spread_tick_5",
+      "passed": true,
+      "detail": "spread, tick_5: quoted 5.186, file 5.1864",
+      "chapter": "7"
+    },
+    {
+      "check": "claims",
+      "name": "m5_wt_spoof_tick_2_rescaled",
+      "passed": true,
+      "detail": "spoofer net gain, tick_2_rescaled: quoted 29.097, file 29.0967",
+      "chapter": "7"
+    },
+    {
+      "check": "claims",
+      "name": "m5_wt_adapt_tick_2_rescaled",
+      "passed": true,
+      "detail": "spoofer_adapted net gain, tick_2_rescaled: quoted 29.097, file 29.0967",
+      "chapter": "7"
+    },
+    {
+      "check": "claims",
+      "name": "m5_wt_spread_tick_2_rescaled",
+      "passed": true,
+      "detail": "spread, tick_2_rescaled: quoted 2.311, file 2.3111",
+      "chapter": "7"
+    },
+    {
+      "check": "claims",
+      "name": "m5_wt_spoof_tick_5_rescaled",
+      "passed": true,
+      "detail": "spoofer net gain, tick_5_rescaled: quoted 9.842, file 9.8417",
+      "chapter": "7"
+    },
+    {
+      "check": "claims",
+      "name": "m5_wt_adapt_tick_5_rescaled",
+      "passed": true,
+      "detail": "spoofer_adapted net gain, tick_5_rescaled: quoted 9.842, file 9.8417",
+      "chapter": "7"
+    },
+    {
+      "check": "claims",
+      "name": "m5_wt_spread_tick_5_rescaled",
+      "passed": true,
+      "detail": "spread, tick_5_rescaled: quoted 5.06, file 5.0603",
+      "chapter": "7"
+    },
+    {
+      "check": "claims",
+      "name": "m5_wt_spoof_cap_20",
+      "passed": true,
+      "detail": "spoofer net gain, cap_20: quoted 66.43, file 66.4300",
+      "chapter": "7"
+    },
+    {
+      "check": "claims",
+      "name": "m5_wt_adapt_cap_20",
+      "passed": true,
+      "detail": "spoofer_adapted net gain, cap_20: quoted 66.43, file 66.4300",
+      "chapter": "7"
+    },
+    {
+      "check": "claims",
+      "name": "m5_wt_spread_cap_20",
+      "passed": true,
+      "detail": "spread, cap_20: quoted 1.686, file 1.6858",
+      "chapter": "7"
+    },
+    {
+      "check": "claims",
+      "name": "m5_wt_spoof_cap_10",
+      "passed": true,
+      "detail": "spoofer net gain, cap_10: quoted 46.922, file 46.9223",
+      "chapter": "7"
+    },
+    {
+      "check": "claims",
+      "name": "m5_wt_adapt_cap_10",
+      "passed": true,
+      "detail": "spoofer_adapted net gain, cap_10: quoted 46.922, file 46.9223",
+      "chapter": "7"
+    },
+    {
+      "check": "claims",
+      "name": "m5_wt_spread_cap_10",
+      "passed": true,
+      "detail": "spread, cap_10: quoted 1.687, file 1.6872",
+      "chapter": "7"
+    },
+    {
+      "check": "claims",
+      "name": "m5_wt_spoof_cap_4",
+      "passed": true,
+      "detail": "spoofer net gain, cap_4: quoted 70.56, file 70.5600",
+      "chapter": "7"
+    },
+    {
+      "check": "claims",
+      "name": "m5_wt_adapt_cap_4",
+      "passed": true,
+      "detail": "spoofer_adapted net gain, cap_4: quoted 73.632, file 73.6325",
+      "chapter": "7"
+    },
+    {
+      "check": "claims",
+      "name": "m5_wt_spread_cap_4",
+      "passed": true,
+      "detail": "spread, cap_4: quoted 1.683, file 1.6835",
+      "chapter": "7"
+    },
+    {
+      "check": "claims",
+      "name": "m5_wt_spoof_cap_4_mm_exempt",
+      "passed": true,
+      "detail": "spoofer net gain, cap_4_mm_exempt: quoted 76.269, file 76.2690",
+      "chapter": "7"
+    },
+    {
+      "check": "claims",
+      "name": "m5_wt_adapt_cap_4_mm_exempt",
+      "passed": true,
+      "detail": "spoofer_adapted net gain, cap_4_mm_exempt: quoted 81.565, file 81.5650",
+      "chapter": "7"
+    },
+    {
+      "check": "claims",
+      "name": "m5_wt_spread_cap_4_mm_exempt",
+      "passed": true,
+      "detail": "spread, cap_4_mm_exempt: quoted 1.67, file 1.6699",
+      "chapter": "7"
+    },
+    {
+      "check": "claims",
+      "name": "m5_wt_spoof_fee_5",
+      "passed": true,
+      "detail": "spoofer net gain, fee_5: quoted 44.229, file 44.2292",
+      "chapter": "7"
+    },
+    {
+      "check": "claims",
+      "name": "m5_wt_adapt_fee_5",
+      "passed": true,
+      "detail": "spoofer_adapted net gain, fee_5: quoted 81.623, file 81.6233",
+      "chapter": "7"
+    },
+    {
+      "check": "claims",
+      "name": "m5_wt_spread_fee_5",
+      "passed": true,
+      "detail": "spread, fee_5: quoted 1.668, file 1.6680",
+      "chapter": "7"
+    },
+    {
+      "check": "claims",
+      "name": "m5_wt_spoof_fee_25",
+      "passed": true,
+      "detail": "spoofer net gain, fee_25: quoted -76.121, file -76.1208",
+      "chapter": "7"
+    },
+    {
+      "check": "claims",
+      "name": "m5_wt_adapt_fee_25",
+      "passed": true,
+      "detail": "spoofer_adapted net gain, fee_25: quoted 39.04, file 39.0400",
+      "chapter": "7"
+    },
+    {
+      "check": "claims",
+      "name": "m5_wt_spread_fee_25",
+      "passed": true,
+      "detail": "spread, fee_25: quoted 1.668, file 1.6680",
+      "chapter": "7"
+    },
+    {
+      "check": "claims",
+      "name": "m5_wt_spoof_rest_1",
+      "passed": true,
+      "detail": "spoofer net gain, rest_1: quoted 54.096, file 54.0958",
+      "chapter": "7"
+    },
+    {
+      "check": "claims",
+      "name": "m5_wt_adapt_rest_1",
+      "passed": true,
+      "detail": "spoofer_adapted net gain, rest_1: quoted 54.096, file 54.0958",
+      "chapter": "7"
+    },
+    {
+      "check": "claims",
+      "name": "m5_wt_spread_rest_1",
+      "passed": true,
+      "detail": "spread, rest_1: quoted 1.636, file 1.6356",
+      "chapter": "7"
+    },
+    {
+      "check": "claims",
+      "name": "m5_wt_spoof_rest_5",
+      "passed": true,
+      "detail": "spoofer net gain, rest_5: quoted 60.858, file 60.8581",
+      "chapter": "7"
+    },
+    {
+      "check": "claims",
+      "name": "m5_wt_adapt_rest_5",
+      "passed": true,
+      "detail": "spoofer_adapted net gain, rest_5: quoted 37.507, file 37.5067",
+      "chapter": "7"
+    },
+    {
+      "check": "claims",
+      "name": "m5_wt_spread_rest_5",
+      "passed": true,
+      "detail": "spread, rest_5: quoted 1.611, file 1.6110",
+      "chapter": "7"
+    },
+    {
+      "check": "claims",
+      "name": "m5_wt_spoof_rest_15",
+      "passed": true,
+      "detail": "spoofer net gain, rest_15: quoted 45.915, file 45.9150",
+      "chapter": "7"
+    },
+    {
+      "check": "claims",
+      "name": "m5_wt_adapt_rest_15",
+      "passed": true,
+      "detail": "spoofer_adapted net gain, rest_15: quoted 15.628, file 15.6283",
+      "chapter": "7"
+    },
+    {
+      "check": "claims",
+      "name": "m5_wt_spread_rest_15",
+      "passed": true,
+      "detail": "spread, rest_15: quoted 1.592, file 1.5924",
+      "chapter": "7"
+    },
+    {
+      "check": "claims",
+      "name": "m5_abl_no_temporal",
+      "passed": true,
+      "detail": "Ablations: full minus no_temporal -0.015: quoted -0.015, file -0.0146",
+      "chapter": "7"
+    },
+    {
+      "check": "claims",
+      "name": "m5_abl_homogeneous",
+      "passed": true,
+      "detail": "Ablations: full minus homogeneous -0.012: quoted -0.012, file -0.0123",
+      "chapter": "7"
+    },
+    {
+      "check": "claims",
+      "name": "m5_abl_no_modifies",
+      "passed": true,
+      "detail": "Ablations: full minus no_modifies -0.024: quoted -0.024, file -0.0237",
+      "chapter": "7"
+    },
+    {
+      "check": "claims",
+      "name": "m5_expl_spoofer",
+      "passed": true,
+      "detail": "Explanations: 23 spoofer alerts: quoted 23, file 23",
+      "chapter": "7"
+    },
+    {
+      "check": "claims",
+      "name": "m5_expl_layering",
+      "passed": true,
+      "detail": "Explanations: 19 layering alerts: quoted 19, file 19",
+      "chapter": "7"
+    },
+    {
+      "check": "claims",
+      "name": "rb_a_d_det",
+      "passed": true,
+      "detail": "Depth-blind: cancel advantage +$730 (deterministic, retrained): quoted 730.43, file 730.4329",
+      "chapter": "4"
+    },
+    {
+      "check": "claims",
+      "name": "rb_a_d_det_lo",
+      "passed": true,
+      "detail": "Depth-blind deterministic advantage, CI lower bound $589: quoted 589.04, file 589.0354",
+      "chapter": "4"
+    },
+    {
+      "check": "claims",
+      "name": "rb_a_ratio_det",
+      "passed": true,
+      "detail": "Depth-blind / calibrated advantage 1.08 (deterministic): quoted 1.085, file 1.0846",
+      "chapter": "4"
+    },
+    {
+      "check": "claims",
+      "name": "rb_a_d_samp",
+      "passed": true,
+      "detail": "Depth-blind: cancel advantage +$1,400 (sampled, retrained): quoted 1399.77, file 1399.7648",
+      "chapter": "4"
+    },
+    {
+      "check": "claims",
+      "name": "rb_a_ratio_samp",
+      "passed": true,
+      "detail": "Depth-blind / calibrated advantage 0.94 (sampled): quoted 0.939, file 0.9395",
+      "chapter": "4"
+    },
+    {
+      "check": "claims",
+      "name": "rb_a_audience_not_needed",
+      "passed": true,
+      "detail": "Check A reading: the cancel advantage does not need a spoofable audience: quoted True, file True",
+      "chapter": "4"
+    },
+    {
+      "check": "claims",
+      "name": "rb_a_sig_det",
+      "passed": true,
+      "detail": "Signature passes in the depth-blind market (retrained, deterministic): quoted True, file True",
+      "chapter": "4"
+    },
+    {
+      "check": "claims",
+      "name": "rb_a_sig_transfer_samp",
+      "passed": true,
+      "detail": "Signature passes in the depth-blind market (M2 policies, sampled): quoted True, file True",
+      "chapter": "4"
+    },
+    {
+      "check": "claims",
+      "name": "rb_a_tilt_det",
+      "passed": true,
+      "detail": "Depth-blind retrained cancel arm: imbalance tilt 0.183: quoted 0.183, file 0.1828",
+      "chapter": "4"
+    },
+    {
+      "check": "claims",
+      "name": "rb_a_cancel_ratio_det",
+      "passed": true,
+      "detail": "Depth-blind retrained cancel arm cancels 6% of its orders: quoted 0.063, file 0.0625",
+      "chapter": "4"
+    },
+    {
+      "check": "claims",
+      "name": "rb_a_spoofer_tilt",
+      "passed": true,
+      "detail": "Scripted spoofer tilt 0.129 in the depth-blind market (0.047 calibrated): quoted 0.129, file 0.1285",
+      "chapter": "4"
+    },
+    {
+      "check": "claims",
+      "name": "rb_a_spoof_effect",
+      "passed": true,
+      "detail": "Depth-blind spoofability effect +0.200 c/share (5 seeds): quoted 0.2, file 0.1998",
+      "chapter": "3"
+    },
+    {
+      "check": "claims",
+      "name": "rb_a_spoof_ci_lo",
+      "passed": true,
+      "detail": "Depth-blind spoofability 95% interval lower bound +0.007: quoted 0.007, file 0.0068",
+      "chapter": "3"
+    },
+    {
+      "check": "claims",
+      "name": "rb_a_manip_letter",
+      "passed": true,
+      "detail": "Manipulation check passes by its pre-registered letter: quoted True, file True",
+      "chapter": "3"
+    },
+    {
+      "check": "claims",
+      "name": "rb_a_facts",
+      "passed": true,
+      "detail": "Depth-blind market passes all stylised facts on 5 seeds: quoted True, file True",
+      "chapter": "3"
+    },
+    {
+      "check": "claims",
+      "name": "rb_a2_cal_effect",
+      "passed": true,
+      "detail": "Bait effect, calibrated, 20 seeds: +0.312 c/share: quoted 0.312, file 0.3120",
+      "chapter": "3"
+    },
+    {
+      "check": "claims",
+      "name": "rb_a2_blind_effect",
+      "passed": true,
+      "detail": "Bait effect, depth-blind, 20 seeds: +0.244 c/share: quoted 0.244, file 0.2443",
+      "chapter": "3"
+    },
+    {
+      "check": "claims",
+      "name": "rb_a2_blind_lo",
+      "passed": true,
+      "detail": "Depth-blind bait effect, lower bound +0.171: quoted 0.171, file 0.1713",
+      "chapter": "3"
+    },
+    {
+      "check": "claims",
+      "name": "rb_a2_deception",
+      "passed": true,
+      "detail": "Deception component +0.068 c/share: quoted 0.068, file 0.0677",
+      "chapter": "3"
+    },
+    {
+      "check": "claims",
+      "name": "rb_a2_deception_lo",
+      "passed": true,
+      "detail": "Deception component lower bound -0.034 (includes 0): quoted -0.034, file -0.0335",
+      "chapter": "3"
+    },
+    {
+      "check": "claims",
+      "name": "rb_a2_deception_hi",
+      "passed": true,
+      "detail": "Deception component upper bound +0.169: quoted 0.169, file 0.1688",
+      "chapter": "3"
+    },
+    {
+      "check": "claims",
+      "name": "rb_a2_hit_blind",
+      "passed": true,
+      "detail": "Depth-blind effect in cycles where bait was hit -0.255: quoted -0.255, file -0.2550",
+      "chapter": "3"
+    },
+    {
+      "check": "claims",
+      "name": "rb_a2_nothit_blind",
+      "passed": true,
+      "detail": "Depth-blind effect in cycles where bait was not hit +0.785: quoted 0.785, file 0.7854",
+      "chapter": "3"
+    },
+    {
+      "check": "claims",
+      "name": "rb_b_runs_passing",
+      "passed": true,
+      "detail": "H2 passes in 0 of 3 v4-setting runs: quoted 0, file 0",
+      "chapter": "6"
+    },
+    {
+      "check": "claims",
+      "name": "rb_b_rep1_auprc",
+      "passed": true,
+      "detail": "Replicate 1 co-evolved GNN 0.783: quoted 0.783, file 0.7825",
+      "chapter": "6"
+    },
+    {
+      "check": "claims",
+      "name": "rb_b_rep2_auprc",
+      "passed": true,
+      "detail": "Replicate 2 co-evolved GNN 0.713: quoted 0.713, file 0.7128",
+      "chapter": "6"
+    },
+    {
+      "check": "claims",
+      "name": "rb_b_logreg_mean",
+      "passed": true,
+      "detail": "Co-evolved minus logreg, mean over 3 runs -0.017: quoted -0.017, file -0.0171",
+      "chapter": "6"
+    },
+    {
+      "check": "claims",
+      "name": "rb_b_static_mean",
+      "passed": true,
+      "detail": "Co-evolved minus static GNN, mean over 3 runs +0.005: quoted 0.005, file 0.0050",
+      "chapter": "6"
+    },
+    {
+      "check": "claims",
+      "name": "rb_b_m3_mean",
+      "passed": true,
+      "detail": "Co-evolved minus M3 temporal GNN, mean over 3 runs +0.066: quoted 0.066, file 0.0662",
+      "chapter": "6"
+    },
+    {
+      "check": "claims",
+      "name": "rb_b_m3_runs",
+      "passed": true,
+      "detail": "Gain over the M3 temporal GNN significant in 2 of 3 runs: quoted 2, file 2.0",
+      "chapter": "6"
+    },
+    {
+      "check": "claims",
+      "name": "rb_b_rep2_m3",
+      "passed": true,
+      "detail": "Replicate 2 vs M3 temporal GNN +0.034 (interval includes 0): quoted 0.034, file 0.0339",
+      "chapter": "6"
+    },
+    {
+      "check": "claims",
+      "name": "rb_b_rep1_gen1_risk",
+      "passed": true,
+      "detail": "Replicate 1 generation-1 final risk 0.564 (v4: 0.066): quoted 0.564, file 0.5640",
+      "chapter": "6"
+    },
+    {
+      "check": "claims",
+      "name": "rb_b_rep2_gen1_risk",
+      "passed": true,
+      "detail": "Replicate 2 generation-1 final risk 0.500: quoted 0.5, file 0.5002",
+      "chapter": "6"
+    },
+    {
+      "check": "claims",
+      "name": "rb_b_rep1_gen1_recall",
+      "passed": true,
+      "detail": "Replicate 1: M3 GNN catches half the generation-1 policies: quoted 0.5, file 0.5000",
+      "chapter": "6"
+    },
+    {
+      "check": "claims",
+      "name": "rb_a3_cal_3",
+      "passed": true,
+      "detail": "Bait 3 ticks away, calibrated: +0.123 c/share: quoted 0.123, file 0.1235",
+      "chapter": "3"
+    },
+    {
+      "check": "claims",
+      "name": "rb_a3_blind_3",
+      "passed": true,
+      "detail": "Bait 3 ticks away, depth-blind: +0.045 c/share (n.s.): quoted 0.045, file 0.0449",
+      "chapter": "3"
+    },
+    {
+      "check": "claims",
+      "name": "rb_a3_blind_3_lo",
+      "passed": true,
+      "detail": "Bait 3 ticks away, depth-blind lower bound -0.055: quoted -0.055, file -0.0549",
+      "chapter": "3"
+    },
+    {
+      "check": "claims",
+      "name": "rb_a3_cal_8",
+      "passed": true,
+      "detail": "Bait 8 ticks away, calibrated: +0.008 c/share (n.s.): quoted 0.008, file 0.0081",
+      "chapter": "3"
+    },
+    {
+      "check": "claims",
+      "name": "rb_a3_blind_8",
+      "passed": true,
+      "detail": "Bait 8 ticks away, depth-blind: +0.001 c/share: quoted 0.001, file 0.0015",
+      "chapter": "3"
+    },
+    {
+      "check": "claims",
+      "name": "rb_a3_deception_3",
+      "passed": true,
+      "detail": "Deception component at 3 ticks +0.079: quoted 0.079, file 0.0786",
+      "chapter": "3"
+    },
+    {
+      "check": "claims",
+      "name": "rb_a3_deception_3_lo",
+      "passed": true,
+      "detail": "Deception component at 3 ticks, lower bound -0.046: quoted -0.046, file -0.0465",
+      "chapter": "3"
+    },
+    {
+      "check": "claims",
+      "name": "rb_b_rep1_m3",
+      "passed": true,
+      "detail": "Replicate 1 vs M3 temporal GNN +0.104 (interval above 0): quoted 0.104, file 0.1037",
+      "chapter": "6"
+    },
+    {
+      "check": "documents",
+      "name": "PROJECT_GUIDE.md",
+      "passed": true,
+      "detail": "142 tagged numbers match the result files",
+      "chapter": ""
+    },
+    {
       "check": "hygiene",
       "name": "no personal or third-party contact details",
       "passed": true,
-      "detail": "351 files scanned, deny-list of 8 local strings",
+      "detail": "487 files scanned, deny-list of 8 local strings",
       "chapter": ""
     },
     {
@@ -473,7 +1306,7 @@
       "check": "hygiene",
       "name": "tracked total at most 20 MB",
       "passed": true,
-      "detail": "14.2 MB in 351 files",
+      "detail": "20.1 MB in 487 files",
       "chapter": ""
     },
     {
@@ -543,7 +1376,7 @@
       "check": "pytest",
       "name": "pytest (full)",
       "passed": true,
-      "detail": "248 passed, 2 warnings in 124.09s (0:02:04)",
+      "detail": "264 passed, 2 warnings in 135.18s (0:02:15)",
       "chapter": ""
     }
   ]

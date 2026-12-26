@@ -238,3 +238,39 @@ def test_clean_deletes_only_own_outputs_and_refuses_curated_runs(tmp_path):
     with pytest.raises(ValueError, match="refusing"):
         run_profile(curated, root=tmp_path, python="py", runner=fake_runner, log=lambda _: None, clean=True)
     assert other.exists()
+
+
+# -------------------------------------------------------------------------------------------------- documents
+
+def test_parse_quoted_number_precision():
+    from src.reproducibility.checks import parse_quoted_number
+
+    assert parse_quoted_number("$1,151") == pytest.approx((1151.0, 0.5))
+    assert parse_quoted_number("+0.061")[0] == pytest.approx(0.061)
+    assert parse_quoted_number("+0.061")[1] == pytest.approx(0.0005, abs=1e-8)
+    assert parse_quoted_number("-0.018")[0] == pytest.approx(-0.018)
+
+
+def test_check_documents_flags_stale_numbers(tmp_path):
+    from src.reproducibility.checks import check_documents
+
+    (tmp_path / "v.json").write_text(json.dumps({"auprc": 0.7423, "pnl_cents": 115102.4}))
+    claims = [Claim(id="a", file="v.json", json="auprc", approx=0.742),
+              Claim(id="p", file="v.json", json="pnl_cents", approx=115102, tol=60)]
+    (tmp_path / "ok.md").write_text("PR-AUC 0.742<!--c:a--> and $1,151<!--c:p*0.01--> per episode")
+    (tmp_path / "stale.md").write_text("PR-AUC 0.699<!--c:a--> and $1,151<!--c:p*0.01-->")
+    (tmp_path / "unknown.md").write_text("value 1.0<!--c:nope-->")
+    res = {r.name: r for r in check_documents(["ok.md", "stale.md", "unknown.md", "gone.md"], claims, tmp_path)}
+    assert res["ok.md"].passed and "2 tagged numbers" in res["ok.md"].detail
+    assert not res["stale.md"].passed and "document says 0.699" in res["stale.md"].detail
+    assert not res["unknown.md"].passed and "unknown claim id" in res["unknown.md"].detail
+    assert not res["gone.md"].passed
+    assert not check_documents(["ok.md"], claims, tmp_path, min_markers=5)[0].passed
+
+
+def test_project_guide_numbers_match_results():
+    from src.reproducibility.checks import check_documents
+
+    raw = load_yaml(ROOT / "configs" / "expected_results.yaml")
+    res = check_documents(raw["documents"], parse_claims(raw), ROOT, min_markers=20)
+    assert res and all(r.passed for r in res), [r.detail for r in res]

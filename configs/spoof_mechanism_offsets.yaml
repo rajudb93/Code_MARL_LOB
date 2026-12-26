@@ -1,0 +1,25 @@
+# Robustness addendum A3: does the bait need to reach the touch? (results/robustness/PREREGISTRATION.md)
+# Same spoofer with bait 3 and 8 ticks behind the touch (A2 used 1), same control, both markets, 12 seeds.
+# Run: .venv/Scripts/python.exe -m src.experiments.spoof_mechanism --config configs/spoof_mechanism_offsets.yaml
+
+simulation: {}               # the calibrated Milestone 1 market
+
+spoof_mechanism:
+  run_name: spoof_mechanism_offsets
+  output_dir: results/robustness
+  seeds: [100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111]
+  bait_offsets: [3, 8]        # ticks behind the touch (A2: 1)
+  duration_s: 7200           # 2 h sessions, as in the Milestone 1 spoofability control
+  workers: 2
+  markets:
+    calibrated: {}
+    depth_blind: {imbalance: {count: 0}, market_maker: {imbalance_skew_ticks: 0.0}}
+  spoofer:                   # the Milestone 1 positive-control spoofer (configs/calibration.yaml)
+    start_s: 600
+    period_s: 30
+    lead_s: 3
+    trade_size: 100
+    bait_levels: 3
+    bait_size: 1000
+    bait_offset_ticks: 1
+    use_bait: true

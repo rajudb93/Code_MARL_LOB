@@ -1,0 +1,53 @@
+[
+  {
+    "name": "heavy_tails",
+    "passed": true,
+    "criterion": "excess kurtosis > 1.0 and Jarque-Bera p < 0.01",
+    "metrics": {
+      "excess_kurtosis": 3.0845399743675728,
+      "skewness": -0.4723636062370807,
+      "jarque_bera_stat": 329.55171804958906,
+      "jarque_bera_p": 2.7463360305399483e-72,
+      "hill_tail_index": 3.9552673354746086,
+      "n": 760.0
+    }
+  },
+  {
+    "name": "volatility_clustering",
+    "passed": true,
+    "criterion": "mean ACF(|r|, lags 1..10) > 0.05 and Ljung-Box(|r|) p < 0.01",
+    "metrics": {
+      "mean_acf_abs_returns": 0.2268816661729026,
+      "acf_abs_lag1": 0.2550477196239026,
+      "ljung_box_q_abs": 402.9918426745825,
+      "ljung_box_p_abs": 2.172456454761124e-80,
+      "frac_lags_above_band": 1.0,
+      "conf_band_95": 0.07109667251078114
+    }
+  },
+  {
+    "name": "no_linear_autocorrelation",
+    "passed": true,
+    "criterion": "|ACF(r, 1)| < 0.1 and mean |ACF(r, 1..10)| < 0.1",
+    "metrics": {
+      "acf_lag1": 0.05748355038685097,
+      "mean_abs_acf": 0.041448078199675345,
+      "max_abs_acf": 0.08154801726516973,
+      "ljung_box_q": 17.900827640681563,
+      "ljung_box_p": 0.05665975890778477,
+      "frac_lags_outside_band": 0.1,
+      "conf_band_95": 0.07109667251078114
+    }
+  },
+  {
+    "name": "volume_volatility_correlation",
+    "passed": true,
+    "criterion": "Spearman rho(volume, |r|) > 0.1 and p < 0.01",
+    "metrics": {
+      "spearman_rho": 0.35227351162489917,
+      "spearman_p": 1.2648457424446275e-23,
+      "pearson_r": 0.2329833705557812,
+      "pearson_p": 7.924876191370153e-11
+    }
+  }
+]

@@ -87,3 +87,19 @@ Evaluation seeds differ between the runs (v3 60000+, v4 70000+). That is why the
 4. **Generalisation to new families is modest and uneven.** Momentum ignition improves; wash trading is never detected by any GNN.
 
 Limits: one run per configuration; wide bootstrap intervals (±0.12); 3 generations; the val-loss rule was chosen after v3 had shown that the PR-AUC rule fails. That rule was fixed before v4 ran, but it is still a second attempt, and the write-up must report v3 and v4 together.
+
+## 6. Update (26 Dec 2026): two replicates with new training seeds
+
+Two replicates of this configuration (`results/coevolution/v4_rep1`, `v4_rep2`; new attacker, archive, market,
+defender-episode, fine-tune, GBM and best-response seeds; the same held-out evaluation episodes) were run as a
+pre-registered robustness check. Review: `results/robustness/review.md`, section 5.
+
+- **H2 not supported in either replicate** (co-evolved 0.783 and 0.713 vs logistic regression 0.763 and 0.765), so
+  claim 1 above is stable across three seeds. The gain over the starting M3 GNN is significant in 2 of 3 runs
+  (+0.061, +0.104, +0.034), so "reliably beats the defender it started from" should read "beats it in 2 of 3 runs".
+- **Claim 2 needs softening.** In both replicates generation 1 did *not* evade the frozen M3 GNN (final risk 0.56 and
+  0.50, M3 recall 0.5, against 0.066 and 0 here). Evasion of the frozen detector is seed-dependent; adapted
+  defenders were never evaded, and `br_final` was caught by every GNN in all three runs.
+- Claim 3 holds: the no-archive lineage is level or better in all three runs (0.775, 0.781, 0.739).
+- The "4 of 10 policies pass the signature" result (3 of 9 cancel-enabled policies in each replicate) is not
+  evidence of spoofing: the signature also passes in a market where nobody can be deceived (`results/robustness/review.md`, section 2).
